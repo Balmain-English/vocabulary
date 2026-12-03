@@ -1,0 +1,13 @@
+LICENCE D’UTILISATION ÉDUCATIVE / EDUCATIONAL USE LICENSE
+Copyright (c) 2026 [Laurence Fagan - Balmain English]
+Tous droits réservés / All rights reserved.
+
+FRANÇAIS
+1. Autorisation : L’accès et l’utilisation des exercices et fichiers de ce dépôt sont accordés gratuitement pour l’étude personnelle et l’enseignement non commercial en classe (y compris le partage de liens directs vers GitHub Pages).
+2. Restrictions : Sans autorisation écrite préalable, il est interdit de vendre, copier, modifier, redistribuer ou republier ces fichiers sur un autre site ou plateforme, ou de supprimer les mentions de droit d’auteur.
+3. Garantie : Ressources fournies « en l’état », sans garantie d’aucune sorte.
+
+ENGLISH
+1. Grant of Permission: Access to and use of the exercises and files in this repository are granted free of charge for personal study and non-commercial classroom teaching (including sharing direct links to GitHub Pages).
+2. Restrictions: Without prior written permission, you may not sell, copy, modify, redistribute, or republish these files on another website or platform, or remove embedded copyright notices.
+3. Disclaimer: Materials are provided "as is", without warranty of any kind.
