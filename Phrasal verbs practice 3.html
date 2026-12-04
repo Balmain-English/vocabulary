@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B1 General English Phrasal Verbs Practice</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        /* Custom drag-and-drop & interactive states */
+        .word-chip {
+            transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+            touch-action: manipulation;
+        }
+        .word-chip:hover:not(.used) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.15);
+        }
+        .word-chip.selected {
+            background-color: #4f46e5 !important;
+            color: #ffffff !important;
+            border-color: #4338ca !important;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.3);
+        }
+        .word-chip.used {
+            opacity: 0.35;
+            cursor: not-allowed;
+            background-color: #e2e8f0;
+            border-color: #cbd5e1;
+            color: #64748b;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .drop-slot {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 125px;
+            min-height: 32px;
+            padding: 2px 10px;
+            margin: 0 4px;
+            vertical-align: middle;
+            border-radius: 8px;
+            border: 2px dashed #94a3b8;
+            background-color: #f1f5f9;
+            font-weight: 600;
+            font-size: 0.92rem;
+            color: #334155;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .drop-slot:hover {
+            border-color: #6366f1;
+            background-color: #eef2ff;
+        }
+        .drop-slot.drag-over {
+            border-color: #4f46e5;
+            background-color: #e0e7ff;
+            transform: scale(1.03);
+        }
+        .drop-slot.filled {
+            border-style: solid;
+            border-color: #6366f1;
+            background-color: #eef2ff;
+            color: #3730a3;
+        }
+        .drop-slot.is-correct {
+            border-style: solid !important;
+            border-color: #16a34a !important;
+            background-color: #dcfce7 !important;
+            color: #15803d !important;
+        }
+        .drop-slot.is-incorrect {
+            border-style: solid !important;
+            border-color: #dc2626 !important;
+            background-color: #fee2e2 !important;
+            color: #b91c1c !important;
+        }
+
+        /* Smooth transitions for collapsible reference bank */
+        .reference-panel {
+            transition: max-height 0.35s ease-in-out, opacity 0.25s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-16">
+
+    <!-- Top Sticky Navigation / Progress Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+                    B1
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Everyday Phrasal Verbs</h1>
+                    <p class="text-xs text-slate-500">240-Verb Bank &bull; 20 Random Verbs per Session</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <!-- Session Counter Badge -->
+                <span id="session-badge" class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                    Session #1
+                </span>
+
+                <!-- Live Total Score Pill -->
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                    <span>Score:</span>
+                    <span id="header-score">0 / 20 (0%)</span>
+                </div>
+
+                <!-- New Set Button -->
+                <button onclick="generateNewSet()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <span>New Set of 20 Verbs</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-8">
+
+        <!-- Intro & Reference Bank Toggle Card -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-800">Practice Common Everyday Phrasal Verbs</h2>
+                    <p class="text-sm text-slate-600 mt-1">
+                        Each round randomly selects <strong>20 unique phrasal verbs</strong> from our 240-verb B1 bank and distributes them across three interactive activities (7 True/False, 7 Multiple Choice, and 6 Text Gap-Fill).
+                    </p>
+                </div>
+                <button id="toggle-ref-btn" onclick="toggleReferenceBank()" class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold border border-slate-300 transition cursor-pointer">
+                    <svg id="ref-chevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                    <span>Reference Bank (All 240 Phrasal Verbs)</span>
+                </button>
+            </div>
+
+            <!-- Collapsible Reference Bank Drawer -->
+            <div id="reference-bank-drawer" class="hidden mt-5 pt-5 border-t border-slate-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <p class="text-xs font-medium text-slate-500">Showing <span id="ref-count" class="font-bold text-slate-700">240</span> B1-level phrasal verbs with definitions and everyday examples.</p>
+                    <div class="relative w-full sm:w-72">
+                        <input type="text" id="ref-search" oninput="filterReferenceBank()" placeholder="Search verb or meaning..." class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </div>
+                </div>
+                <div id="ref-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-96 overflow-y-auto pr-1"></div>
+            </div>
+        </section>
+
+        <!-- EXERCISE 1: TRUE / FALSE (7 ITEMS) -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" id="section-ex1">
+            <div class="bg-indigo-50/70 border-b border-indigo-100 px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Exercise 1 &bull; 7 Points</span>
+                    <h3 class="text-lg font-bold text-slate-900">True or False: Understanding Meaning in Context</h3>
+                </div>
+                <span id="ex1-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200">0 / 7</span>
+            </div>
+
+            <div class="p-5 sm:p-6">
+                <p class="text-sm text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3.5 mb-5">
+                    Read each everyday sentence with the <strong>bolded phrasal verb</strong>, then decide whether the statement about its meaning is <strong>True</strong> or <strong>False</strong>.
+                </p>
+
+                <div id="ex1-list" class="space-y-4"></div>
+
+                <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-3">
+                    <button onclick="checkEx1()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+                        Check Answers
+                    </button>
+                    <button onclick="showAnswersEx1()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold border border-slate-300 transition cursor-pointer">
+                        Show Answers
+                    </button>
+                </div>
+                <div id="ex1-feedback" class="hidden mt-4 p-3.5 rounded-xl text-sm font-semibold"></div>
+            </div>
+        </section>
+
+        <!-- EXERCISE 2: MULTIPLE CHOICE (7 ITEMS) -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" id="section-ex2">
+            <div class="bg-sky-50/70 border-b border-sky-100 px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Exercise 2 &bull; 7 Points</span>
+                    <h3 class="text-lg font-bold text-slate-900">Multiple Choice: Complete the Sentence</h3>
+                </div>
+                <span id="ex2-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200">0 / 7</span>
+            </div>
+
+            <div class="p-5 sm:p-6">
+                <p class="text-sm text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3.5 mb-5">
+                    Choose the best phrasal verb from the four options to complete each everyday sentence naturally.
+                </p>
+
+                <div id="ex2-list" class="space-y-5"></div>
+
+                <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-3">
+                    <button onclick="checkEx2()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+                        Check Answers
+                    </button>
+                    <button onclick="showAnswersEx2()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold border border-slate-300 transition cursor-pointer">
+                        Show Answers
+                    </button>
+                </div>
+                <div id="ex2-feedback" class="hidden mt-4 p-3.5 rounded-xl text-sm font-semibold"></div>
+            </div>
+        </section>
+
+        <!-- EXERCISE 3: DRAG AND DROP TO COMPLETE A TEXT (6 ITEMS) -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" id="section-ex3">
+            <div class="bg-amber-50/70 border-b border-amber-100 px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Exercise 3 &bull; 6 Points</span>
+                    <h3 class="text-lg font-bold text-slate-900">Drag &amp; Drop: Complete the Text</h3>
+                </div>
+                <span id="ex3-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200">0 / 6</span>
+            </div>
+
+            <div class="p-5 sm:p-6">
+                <p class="text-sm text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3.5 mb-5">
+                    <strong>Drag and drop</strong> the correct phrasal verbs from the word bank into the 6 gaps in the text below (or <strong>tap a chip</strong> and then <strong>tap a blank</strong>). There are <strong>2 extra phrasal verbs</strong> you do not need. Tap a filled blank to return its word to the bank. The bank shows the base form of each verb; once you check, correct answers appear in the right tense.
+                </p>
+
+                <!-- Word Bank -->
+                <div class="mb-5">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Phrasal Verb Bank (8 options for 6 gaps)</div>
+                    <div id="ex3-bank" class="flex flex-wrap gap-2.5 p-4 bg-slate-100/80 border border-slate-200 rounded-xl min-h-[62px]"></div>
+                </div>
+
+                <!-- Cohesive Story Passage -->
+                <div id="ex3-story" class="bg-amber-50/30 border border-amber-200/80 rounded-2xl p-5 sm:p-6 text-slate-800 text-base leading-9 shadow-inner"></div>
+
+                <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-3">
+                    <button onclick="checkEx3()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+                        Check Answers
+                    </button>
+                    <button onclick="showAnswersEx3()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold border border-slate-300 transition cursor-pointer">
+                        Show Answers
+                    </button>
+                    <button onclick="clearEx3()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-600 text-sm font-semibold border border-slate-300 transition cursor-pointer">
+                        Clear Blanks
+                    </button>
+                </div>
+                <div id="ex3-feedback" class="hidden mt-4 p-3.5 rounded-xl text-sm font-semibold"></div>
+            </div>
+        </section>
+
+        <!-- SUMMARY FOOTER CARD -->
+        <section class="bg-gradient-to-r from-indigo-600 to-blue-600 rounded-2xl p-6 text-white shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+                <h3 class="text-lg font-bold">Total Session Progress</h3>
+                <p class="text-indigo-100 text-sm mt-0.5">Complete all three exercises above or load a fresh random set of 20 phrasal verbs.</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="text-right">
+                    <div id="footer-score" class="text-2xl sm:text-3xl font-extrabold">0 / 20</div>
+                    <div id="footer-percent" class="text-xs font-semibold text-indigo-200 uppercase tracking-wider">0% Complete</div>
+                </div>
+                <button onclick="generateNewSet()" class="px-4 py-2.5 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 text-sm font-bold shadow-sm transition cursor-pointer">
+                    Next 20 Verbs &rarr;
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /**
+         * Complete Bank of 240 Everyday B1-Level Phrasal Verbs
+         * Each entry provides:
+         * - verb: base phrasal verb
+         * - meaning: clear B1 definition
+         * - falseMeaning: plausible incorrect B1 definition for True/False variety
+         * - tfSentence: everyday sentence with <strong>bolded</strong> phrasal verb
+         * - mcSentence: everyday sentence with [GAP] for multiple choice
+         */
+        const PHRASAL_VERBS_BANK = [
+            {
+                id: 1,
+                verb: "wake up",
+                meaning: "to stop sleeping and open your eyes",
+                falseMeaning: "to go to bed early at night",
+                tfSentence: "I usually <strong>wake up</strong> at 6:30 a.m. when my phone alarm rings.",
+                mcSentence: "Even on weekends, I naturally [GAP] early without setting an alarm."
+            },
+            {
+                id: 2,
+                verb: "get up",
+                meaning: "to leave your bed after sleeping",
+                falseMeaning: "to lie down on the sofa for a nap",
+                tfSentence: "It is hard to <strong>get up</strong> on cold winter mornings when the bed is warm.",
+                mcSentence: "We need to [GAP] at 7:00 tomorrow so we don't miss the morning train."
+            },
+            {
+                id: 3,
+                verb: "put on",
+                meaning: "to place clothes or shoes onto your body",
+                falseMeaning: "to wash and fold your dirty laundry",
+                tfSentence: "You should <strong>put on</strong> a warm jacket because it is snowing outside.",
+                mcSentence: "Don't forget to [GAP] your sunglasses before driving into the bright sun."
+            },
+            {
+                id: 4,
+                verb: "take off",
+                meaning: "to remove clothing or shoes from your body",
+                falseMeaning: "to buy expensive designer clothes",
+                tfSentence: "In many countries, guests <strong>take off</strong> their shoes at the front door.",
+                mcSentence: "Please [GAP] your wet boots in the hallway so the carpet stays clean."
+            },
+            {
+                id: 5,
+                verb: "look for",
+                meaning: "to try to find something or someone that is missing",
+                falseMeaning: "to throw away old things you don't need",
+                tfSentence: "Can you help me <strong>look for</strong> my house keys? I left them somewhere in the kitchen.",
+                mcSentence: "Sam is going to [GAP] a part-time job at a local café this summer."
+            },
+            {
+                id: 6,
+                verb: "find out",
+                meaning: "to discover a fact or get new information",
+                falseMeaning: "to keep a secret from your friends",
+                tfSentence: "I checked the website to <strong>find out</strong> what time the museum opens on Sundays.",
+                mcSentence: "We need to [GAP] how much the train tickets cost before booking our trip."
+            },
+            {
+                id: 7,
+                verb: "give up",
+                meaning: "to stop trying to do something or quit a habit",
+                falseMeaning: "to start a brand-new hobby with excitement",
+                tfSentence: "My uncle decided to <strong>give up</strong> smoking last year and feels much healthier now.",
+                mcSentence: "Learning the guitar is tough at first, but please don't [GAP] so easily!"
+            },
+            {
+                id: 8,
+                verb: "carry on",
+                meaning: "to continue doing something without stopping",
+                falseMeaning: "to cancel your plans at the last minute",
+                tfSentence: "Even though it started raining lightly, the players decided to <strong>carry on</strong> with the match.",
+                mcSentence: "Sorry for interrupting you—please [GAP] telling us about your holiday."
+            },
+            {
+                id: 9,
+                verb: "go on",
+                meaning: "to continue happening or keep doing something",
+                falseMeaning: "to stop suddenly and go home",
+                tfSentence: "The concert will <strong>go on</strong> until midnight, so we should take a taxi home.",
+                mcSentence: "If you [GAP] eating so much sugar, you will get a toothache."
+            },
+            {
+                id: 10,
+                verb: "put off",
+                meaning: "to delay or postpone something until a later time",
+                falseMeaning: "to finish a task earlier than planned",
+                tfSentence: "Never <strong>put off</strong> going to the dentist when you have a painful tooth.",
+                mcSentence: "We had to [GAP] our picnic until next Sunday because of the thunderstorm."
+            },
+            {
+                id: 11,
+                verb: "call off",
+                meaning: "to cancel a planned event or meeting",
+                falseMeaning: "to invite more guests to a party",
+                tfSentence: "They had to <strong>call off</strong> the outdoor wedding because of the hurricane warning.",
+                mcSentence: "If the fog gets any thicker, the airport might [GAP] all evening flights."
+            },
+            {
+                id: 12,
+                verb: "set off",
+                meaning: "to start a journey or trip",
+                falseMeaning: "to arrive back home after a long holiday",
+                tfSentence: "We want to avoid rush-hour traffic, so we will <strong>set off</strong> at 5:30 in the morning.",
+                mcSentence: "What time do we need to [GAP] for the airport tomorrow morning?"
+            },
+            {
+                id: 13,
+                verb: "get on",
+                meaning: "to step onto a bus, train, plane, or bicycle",
+                falseMeaning: "to buy a ticket at the station counter",
+                tfSentence: "Be careful when you <strong>get on</strong> the bus because the steps are wet.",
+                mcSentence: "We need to [GAP] the number 42 bus right outside the library."
+            },
+            {
+                id: 14,
+                verb: "get off",
+                meaning: "to leave a bus, train, or plane",
+                falseMeaning: "to wait inside a crowded station",
+                tfSentence: "Remember to <strong>get off</strong> the train at Central Station and change to the blue line.",
+                mcSentence: "Excuse me, could you tell me which stop to [GAP] at for the history museum?"
+            },
+            {
+                id: 15,
+                verb: "pick up",
+                meaning: "to collect someone in a car or lift something from a surface",
+                falseMeaning: "to leave someone behind at the airport",
+                tfSentence: "My dad offered to <strong>pick up</strong> my sister from the train station tonight.",
+                mcSentence: "Could you [GAP] some fresh bread and milk on your way home from work?"
+            },
+            {
+                id: 16,
+                verb: "drop off",
+                meaning: "to take someone or something to a place and leave them there",
+                falseMeaning: "to lose something valuable in the street",
+                tfSentence: "I can <strong>drop off</strong> your library books on my way to the supermarket.",
+                mcSentence: "The taxi driver agreed to [GAP] our luggage right outside the hotel entrance."
+            },
+            {
+                id: 17,
+                verb: "check in",
+                meaning: "to register your arrival at a hotel or airport",
+                falseMeaning: "to pay your final bill when leaving a hotel",
+                tfSentence: "Passengers should <strong>check in</strong> at least two hours before an international flight.",
+                mcSentence: "We can't [GAP] to our hotel room until 3:00 p.m., so let's explore the town first."
+            },
+            {
+                id: 18,
+                verb: "check out",
+                meaning: "to pay your bill and leave a hotel",
+                falseMeaning: "to book a flight online months in advance",
+                tfSentence: "Guests must <strong>check out</strong> of their rooms before 11:00 a.m. on their departure day.",
+                mcSentence: "After breakfast, we packed our suitcases and went downstairs to [GAP] of the hotel."
+            },
+            {
+                id: 19,
+                verb: "look forward to",
+                meaning: "to feel excited and happy about something in the future",
+                falseMeaning: "to feel worried or scared about the past",
+                tfSentence: "I really <strong>look forward to</strong> seeing my grandparents during the summer holidays.",
+                mcSentence: "All the students [GAP] the school trip to the science museum next week."
+            },
+            {
+                id: 20,
+                verb: "look after",
+                meaning: "to take care of someone or something",
+                falseMeaning: "to ignore someone who needs help",
+                tfSentence: "My neighbor asked me to <strong>look after</strong> her cat while she is away for the weekend.",
+                mcSentence: "Who is going to [GAP] your plants while you are on vacation in Spain?"
+            },
+            {
+                id: 21,
+                verb: "grow up",
+                meaning: "to gradually change from a child into an adult",
+                falseMeaning: "to stay young forever",
+                tfSentence: "I was born in London, but I <strong>grew up</strong> in a small village by the sea.",
+                mcSentence: "Children [GAP] so fast—it feels like yesterday that my niece started primary school!"
+            },
+            {
+                id: 22,
+                verb: "bring up",
+                meaning: "to care for and educate a child until they are grown, or mention a topic",
+                falseMeaning: "to forget someone's name during a conversation",
+                tfSentence: "Her grandparents helped <strong>bring up</strong> all four children in a loving home.",
+                mcSentence: "Please don't [GAP] that embarrassing story from high school at dinner tonight!"
+            },
+            {
+                id: 23,
+                verb: "get along with",
+                meaning: "to have a friendly, harmonious relationship with someone",
+                falseMeaning: "to argue loudly with someone every day",
+                tfSentence: "Luckily, I <strong>get along with</strong> all my roommates, so our apartment is very peaceful.",
+                mcSentence: "Do you [GAP] your new neighbors who moved in next door last week?"
+            },
+            {
+                id: 24,
+                verb: "fall out with",
+                meaning: "to have a serious argument and stop being friendly with someone",
+                falseMeaning: "to become best friends with a new classmate",
+                tfSentence: "Jake and Leo used to be close, but they <strong>fell out with</strong> each other over money.",
+                mcSentence: "I hate it when close friends [GAP] each other over silly misunderstandings."
+            },
+            {
+                id: 25,
+                verb: "make up",
+                meaning: "to become friends again after an argument, or invent a story",
+                falseMeaning: "to end a friendship permanently",
+                tfSentence: "After arguing all morning, the two brothers finally apologized and <strong>made up</strong>.",
+                mcSentence: "They had a big disagreement yesterday, but I hope they [GAP] soon."
+            },
+            {
+                id: 26,
+                verb: "break up",
+                meaning: "to end a romantic relationship, or finish a school term",
+                falseMeaning: "to get married in a big ceremony",
+                tfSentence: "Maria and Tom decided to <strong>break up</strong> after realizing they wanted different things in life.",
+                mcSentence: "Schools in our country usually [GAP] for the summer holidays in late June."
+            },
+            {
+                id: 27,
+                verb: "hang out",
+                meaning: "to spend time relaxing or socializing with friends",
+                falseMeaning: "to study alone in a silent library",
+                tfSentence: "On Saturday afternoons, teenagers like to <strong>hang out</strong> at the shopping mall.",
+                mcSentence: "Would you like to [GAP] at my place this Friday and play board games?"
+            },
+            {
+                id: 28,
+                verb: "catch up with",
+                meaning: "to talk with someone you haven't seen in a while and share news",
+                falseMeaning: "to avoid talking to an old friend",
+                tfSentence: "Let's grab coffee soon so we can <strong>catch up with</strong> each other's latest news.",
+                mcSentence: "I called my college roommate yesterday to [GAP] her after six months."
+            },
+            {
+                id: 29,
+                verb: "run into",
+                meaning: "to meet someone unexpectedly by chance",
+                falseMeaning: "to schedule a formal appointment weeks ahead",
+                tfSentence: "Guess who I <strong>ran into</strong> at the grocery store today—our old math teacher!",
+                mcSentence: "Whenever I visit the town center, I always [GAP] at least one person I know."
+            },
+            {
+                id: 30,
+                verb: "come across",
+                meaning: "to find something or someone by chance",
+                falseMeaning: "to lose something on purpose",
+                tfSentence: "While cleaning the attic, I <strong>came across</strong> a box of old family photographs.",
+                mcSentence: "I [GAP] a fascinating article about space travel while reading the newspaper."
+            },
+            {
+                id: 31,
+                verb: "turn on",
+                meaning: "to start a machine, light, or electronic device",
+                falseMeaning: "to unplug a broken appliance",
+                tfSentence: "It's getting dark in here—could you please <strong>turn on</strong> the lamp?",
+                mcSentence: "Don't forget to [GAP] the oven ten minutes before baking the cake."
+            },
+            {
+                id: 32,
+                verb: "turn off",
+                meaning: "to stop a machine, light, or electronic device from working",
+                falseMeaning: "to buy a brand-new television",
+                tfSentence: "Please <strong>turn off</strong> your mobile phones before the movie begins.",
+                mcSentence: "Always [GAP] the lights when you leave a room to save electricity."
+            },
+            {
+                id: 33,
+                verb: "turn up",
+                meaning: "to increase the volume, heat, or level of something, or arrive",
+                falseMeaning: "to make the music completely silent",
+                tfSentence: "I love this song! Could you <strong>turn up</strong> the radio a little bit?",
+                mcSentence: "It's freezing in this room—let's [GAP] the heating to 22 degrees."
+            },
+            {
+                id: 34,
+                verb: "turn down",
+                meaning: "to decrease the volume/heat, or refuse an offer",
+                falseMeaning: "to accept every invitation enthusiastically",
+                tfSentence: "Could you please <strong>turn down</strong> the TV? I am trying to concentrate on my homework.",
+                mcSentence: "The music was so loud that the neighbors asked us to [GAP] the speakers."
+            },
+            {
+                id: 35,
+                verb: "log in",
+                meaning: "to enter a username and password to access a computer or website",
+                falseMeaning: "to shut down your computer completely",
+                tfSentence: "You must <strong>log in</strong> to your email account to read your new messages.",
+                mcSentence: "I forgot my password, so I couldn't [GAP] to the online banking app."
+            },
+            {
+                id: 36,
+                verb: "log out",
+                meaning: "to exit a computer system or website account safely",
+                falseMeaning: "to create a brand-new social media profile",
+                tfSentence: "When using a public library computer, always remember to <strong>log out</strong> when you finish.",
+                mcSentence: "Make sure you [GAP] of your account so nobody else can see your private files."
+            },
+            {
+                id: 37,
+                verb: "run out of",
+                meaning: "to use all of a supply so there is none left",
+                falseMeaning: "to buy way too much food at the market",
+                tfSentence: "We <strong>ran out of</strong> milk this morning, so I had to drink my coffee black.",
+                mcSentence: "Hurry up and find a petrol station before we [GAP] fuel!"
+            },
+            {
+                id: 38,
+                verb: "throw away",
+                meaning: "to put something useless into the rubbish bin",
+                falseMeaning: "to carefully repair a broken item",
+                tfSentence: "Don't <strong>throw away</strong> that glass jar—we can wash it and reuse it for pasta.",
+                mcSentence: "Please [GAP] those old newspapers and empty plastic bottles in the recycling bin."
+            },
+            {
+                id: 39,
+                verb: "tidy up",
+                meaning: "to make a room or space neat by putting things in their proper places",
+                falseMeaning: "to make a big mess on the floor",
+                tfSentence: "Before our guests arrive tonight, we need to <strong>tidy up</strong> the living room.",
+                mcSentence: "The kids always [GAP] their toys before going to bed."
+            },
+            {
+                id: 40,
+                verb: "clean up",
+                meaning: "to remove dirt, stains, or mess from a place",
+                falseMeaning: "to spill juice on a clean tablecloth",
+                tfSentence: "Everyone helped <strong>clean up</strong> the beach by collecting plastic bottles after the festival.",
+                mcSentence: "If you spill water on the kitchen floor, please [GAP] the mess right away."
+            },
+            {
+                id: 41,
+                verb: "wash up",
+                meaning: "to wash the dirty plates, cups, and cutlery after a meal",
+                falseMeaning: "to order takeaway food by phone",
+                tfSentence: "If you cook dinner tonight, I promise I will <strong>wash up</strong> all the dishes afterward.",
+                mcSentence: "There is a huge pile of dirty plates in the sink waiting for someone to [GAP]."
+            },
+            {
+                id: 42,
+                verb: "eat out",
+                meaning: "to have a meal in a restaurant instead of at home",
+                falseMeaning: "to cook a three-course meal in your own kitchen",
+                tfSentence: "We rarely <strong>eat out</strong> during the week, but we love trying new restaurants on Saturdays.",
+                mcSentence: "I'm too tired to cook tonight—let's [GAP] at that new Italian place down the street."
+            },
+            {
+                id: 43,
+                verb: "cut down on",
+                meaning: "to reduce the amount of something you eat, drink, or use",
+                falseMeaning: "to double the amount of fast food you eat",
+                tfSentence: "The doctor advised him to <strong>cut down on</strong> salt and sugary drinks.",
+                mcSentence: "I am trying to [GAP] coffee, so I only drink one cup in the morning now."
+            },
+            {
+                id: 44,
+                verb: "give back",
+                meaning: "to return something to the person who owns it",
+                falseMeaning: "to keep a borrowed item forever",
+                tfSentence: "Thank you for lending me your umbrella—I will <strong>give back</strong> your umbrella tomorrow.",
+                mcSentence: "Please remember to [GAP] my charger once your phone battery is full."
+            },
+            {
+                id: 45,
+                verb: "pay back",
+                meaning: "to return money that you borrowed from someone",
+                falseMeaning: "to borrow even more money from a bank",
+                tfSentence: "Thanks for buying my cinema ticket; I will <strong>pay back</strong> the money as soon as we reach the ATM.",
+                mcSentence: "If you lend me twenty euros for lunch, I promise to [GAP] the money on Friday."
+            },
+            {
+                id: 46,
+                verb: "save up",
+                meaning: "to keep money over time so you can buy something special",
+                falseMeaning: "to spend your entire salary in one afternoon",
+                tfSentence: "Emily is working extra shifts to <strong>save up</strong> for a new laptop.",
+                mcSentence: "We are trying to [GAP] enough money to go on a summer holiday to Greece."
+            },
+            {
+                id: 47,
+                verb: "try on",
+                meaning: "to put on a piece of clothing to see if it fits and looks good",
+                falseMeaning: "to wash a new shirt before wearing it",
+                tfSentence: "You should always <strong>try on</strong> shoes in the shop to make sure they are comfortable.",
+                mcSentence: "The changing rooms are at the back of the store if you want to [GAP] that jacket."
+            },
+            {
+                id: 48,
+                verb: "sell out",
+                meaning: "to sell all available tickets or items so none are left",
+                falseMeaning: "to lower the price of every item in a store",
+                tfSentence: "Tickets for the rock concert <strong>sold out</strong> in less than ten minutes!",
+                mcSentence: "That bakery makes amazing cinnamon rolls, so they usually [GAP] before noon."
+            },
+            {
+                id: 49,
+                verb: "fill in",
+                meaning: "to write the required information in the spaces of a form",
+                falseMeaning: "to tear a piece of paper into tiny pieces",
+                tfSentence: "Please <strong>fill in</strong> this registration form with your full name and address.",
+                mcSentence: "To join the local gym, you just need to [GAP] a short membership form."
+            },
+            {
+                id: 50,
+                verb: "hand in",
+                meaning: "to give completed homework, a form, or a found item to someone in authority",
+                falseMeaning: "to hide your homework inside your backpack",
+                tfSentence: "All students must <strong>hand in</strong> their history essays before Friday afternoon.",
+                mcSentence: "If you find a lost wallet on the train, please [GAP] the wallet to the station staff."
+            },
+            {
+                id: 51,
+                verb: "look up",
+                meaning: "to search for information in a dictionary, book, or online",
+                falseMeaning: "to stare at the ceiling during an exam",
+                tfSentence: "If you don't know what a word means, <strong>look up</strong> the word in an online dictionary.",
+                mcSentence: "Let's [GAP] the opening hours of the botanical garden before we drive there."
+            },
+            {
+                id: 52,
+                verb: "write down",
+                meaning: "to record words or numbers on paper so you don't forget them",
+                falseMeaning: "to erase everything on a whiteboard",
+                tfSentence: "Let me <strong>write down</strong> your phone number in my notebook so I don't lose it.",
+                mcSentence: "During lectures, it helps to [GAP] the main points in your own words."
+            },
+            {
+                id: 53,
+                verb: "cross out",
+                meaning: "to draw a line through written words because they are wrong",
+                falseMeaning: "to highlight important words in bright yellow",
+                tfSentence: "If you make a mistake in pen, simply <strong>cross out</strong> the wrong word and write it again.",
+                mcSentence: "As I finish each task on my to-do list, I love to [GAP] the completed item."
+            },
+            {
+                id: 54,
+                verb: "work out",
+                meaning: "to exercise at a gym, or find the answer/solution to a problem",
+                falseMeaning: "to sleep all afternoon on the couch",
+                tfSentence: "Sarah likes to <strong>work out</strong> at the fitness center three times a week.",
+                mcSentence: "Can you help me [GAP] how much each person owes for the restaurant bill?"
+            },
+            {
+                id: 55,
+                verb: "warm up",
+                meaning: "to do gentle exercises before sport, or make something warmer",
+                falseMeaning: "to jump into freezing cold water immediately",
+                tfSentence: "Runners always <strong>warm up</strong> by stretching their legs before a big race.",
+                mcSentence: "Let's drink some hot tea by the fireplace to [GAP] after walking in the snow."
+            },
+            {
+                id: 56,
+                verb: "cool down",
+                meaning: "to become less hot, or relax and stretch slowly after exercise",
+                falseMeaning: "to turn the oven up to its highest temperature",
+                tfSentence: "After jogging in the park, walk slowly for five minutes to let your body <strong>cool down</strong>.",
+                mcSentence: "Leave the freshly baked cookies on the tray to [GAP] before eating them."
+            },
+            {
+                id: 57,
+                verb: "calm down",
+                meaning: "to become peaceful and relaxed after feeling angry or upset",
+                falseMeaning: "to shout louder during an argument",
+                tfSentence: "Take a few deep breaths and <strong>calm down</strong>—everything is going to be fine.",
+                mcSentence: "It took the frightened puppy ten minutes to [GAP] after the loud thunder."
+            },
+            {
+                id: 58,
+                verb: "cheer up",
+                meaning: "to become happier, or make someone else feel happier",
+                falseMeaning: "to make someone cry with sad news",
+                tfSentence: "I bought some bright sunflowers to <strong>cheer up</strong> my friend who was feeling sick.",
+                mcSentence: "Watching a funny comedy movie always helps me [GAP] after a stressful day."
+            },
+            {
+                id: 59,
+                verb: "let down",
+                meaning: "to disappoint someone by failing to do what you promised",
+                falseMeaning: "to surprise someone with a wonderful gift",
+                tfSentence: "You promised to help me move house tomorrow, so please don't <strong>let</strong> me <strong>down</strong>!",
+                mcSentence: "A true friend will always keep their promises and never [GAP] you."
+            },
+            {
+                id: 60,
+                verb: "count on",
+                meaning: "to trust or rely on someone to help or support you",
+                falseMeaning: "to doubt everything a person says",
+                tfSentence: "Whenever I have a problem, I know I can always <strong>count on</strong> my older brother.",
+                mcSentence: "Thank you for being so reliable—I knew I could [GAP] your help today."
+            },
+            {
+                id: 61,
+                verb: "deal with",
+                meaning: "to take action to handle a problem, task, or situation",
+                falseMeaning: "to run away from every responsibility",
+                tfSentence: "Customer service workers have to <strong>deal with</strong> many different questions every day.",
+                mcSentence: "Don't worry about the broken window—I will [GAP] the repair company tomorrow."
+            },
+            {
+                id: 62,
+                verb: "sort out",
+                meaning: "to organize things neatly or resolve a problem",
+                falseMeaning: "to mix up all your files on purpose",
+                tfSentence: "We spent Sunday afternoon trying to <strong>sort out</strong> all the books and papers in the study.",
+                mcSentence: "There was a mistake on our electricity bill, so I called them to [GAP] the issue."
+            },
+            {
+                id: 63,
+                verb: "figure out",
+                meaning: "to understand something or find the answer after thinking carefully",
+                falseMeaning: "to guess blindly without thinking",
+                tfSentence: "It took me twenty minutes to <strong>figure out</strong> how to assemble the new bookshelf.",
+                mcSentence: "Can anyone [GAP] why the Wi-Fi connection keeps disconnecting?"
+            },
+            {
+                id: 64,
+                verb: "end up",
+                meaning: "to finally arrive at a place or situation that you did not originally plan",
+                falseMeaning: "to start a journey right on schedule",
+                tfSentence: "We got lost in the old town and <strong>ended up</strong> at a charming little café by the river.",
+                mcSentence: "If you don't use a map, we will [GAP] driving in circles!"
+            },
+            {
+                id: 65,
+                verb: "show up",
+                meaning: "to arrive at a place where people are expecting you",
+                falseMeaning: "to stay home and miss an appointment",
+                tfSentence: "Over fifty guests <strong>showed up</strong> for Daniel's surprise birthday party.",
+                mcSentence: "What time did the plumber finally [GAP] to fix the leaking tap?"
+            },
+            {
+                id: 66,
+                verb: "stay in",
+                meaning: "to remain at home instead of going out for entertainment",
+                falseMeaning: "to go dancing at a nightclub until dawn",
+                tfSentence: "It's pouring with rain tonight, so let's <strong>stay in</strong> and order pizza.",
+                mcSentence: "After a long week of walking everywhere, I just want to [GAP] and read a novel."
+            },
+            {
+                id: 67,
+                verb: "go out",
+                meaning: "to leave your home to go to a social event, restaurant, or cinema",
+                falseMeaning: "to go to sleep at seven o'clock",
+                tfSentence: "Do you want to <strong>go out</strong> for ice cream after dinner tonight?",
+                mcSentence: "Young people often [GAP] with their friends on Friday and Saturday nights."
+            },
+            {
+                id: 68,
+                verb: "move in",
+                meaning: "to start living in a new house or apartment",
+                falseMeaning: "to pack all your furniture into boxes to leave",
+                tfSentence: "Our new neighbors are going to <strong>move in</strong> next Tuesday with a big moving van.",
+                mcSentence: "We got the keys to our new flat yesterday and we can't wait to [GAP]!"
+            },
+            {
+                id: 69,
+                verb: "move out",
+                meaning: "to permanently leave the house or apartment where you live",
+                falseMeaning: "to paint the walls of your bedroom",
+                tfSentence: "When my sister started university, she had to <strong>move out</strong> of our parents' house.",
+                mcSentence: "Our lease ends next month, so we have to pack our boxes and [GAP] by the 30th."
+            },
+            {
+                id: 70,
+                verb: "set up",
+                meaning: "to arrange, organize, or install equipment or a system",
+                falseMeaning: "to break a computer into pieces",
+                tfSentence: "It only took ten minutes to <strong>set up</strong> our new wireless printer at home.",
+                mcSentence: "The volunteers arrived early to [GAP] the tables and chairs for the charity sale."
+            },
+            {
+                id: 71,
+                verb: "take up",
+                meaning: "to start a new hobby, sport, or regular activity",
+                falseMeaning: "to quit playing a musical instrument",
+                tfSentence: "My mom decided to <strong>take up</strong> painting after she retired last year.",
+                mcSentence: "I want to get more exercise, so I am going to [GAP] swimming this autumn."
+            },
+            {
+                id: 72,
+                verb: "keep up with",
+                meaning: "to move at the same speed as someone, or stay informed about news",
+                falseMeaning: "to fall far behind everyone else in a race",
+                tfSentence: "Slow down! You walk so fast that I can barely <strong>keep up with</strong> you.",
+                mcSentence: "I read the morning news online every day to [GAP] current events."
+            },
+            {
+                id: 73,
+                verb: "slow down",
+                meaning: "to reduce your speed or become less busy",
+                falseMeaning: "to drive much faster than the speed limit",
+                tfSentence: "Drivers must <strong>slow down</strong> when passing a school zone.",
+                mcSentence: "You have been working nonstop all week—you really need to [GAP] and rest."
+            },
+            {
+                id: 74,
+                verb: "hurry up",
+                meaning: "to move or do things more quickly because you are late",
+                falseMeaning: "to take a long, relaxing bubble bath",
+                tfSentence: "<strong>Hurry up</strong> or we will miss the start of the movie!",
+                mcSentence: "If you don't [GAP], the post office will close before we get there."
+            },
+            {
+                id: 75,
+                verb: "watch out",
+                meaning: "to be careful and pay attention to immediate danger",
+                falseMeaning: "to close your eyes while crossing the street",
+                tfSentence: "<strong>Watch out</strong>! There is a patch of slippery ice right in front of you.",
+                mcSentence: "[GAP] for cyclists when you open your car door on a busy street."
+            },
+            {
+                id: 76,
+                verb: "look out",
+                meaning: "to be careful about danger, or look outside through a window",
+                falseMeaning: "to ignore traffic signs while driving",
+                tfSentence: "<strong>Look out</strong>! That glass is right on the edge of the table!",
+                mcSentence: "If you [GAP] of the kitchen window, you can see two squirrels in the oak tree."
+            },
+            {
+                id: 77,
+                verb: "break down",
+                meaning: "to stop working (for a car or machine)",
+                falseMeaning: "to pass a safety inspection with zero problems",
+                tfSentence: "Our old car <strong>broke down</strong> on the motorway, so we had to call for roadside help.",
+                mcSentence: "The washing machine decided to [GAP] right when I had a huge basket of laundry!"
+            },
+            {
+                id: 78,
+                verb: "get over",
+                meaning: "to recover from an illness, shock, or disappointment",
+                falseMeaning: "to catch a bad flu from a coworker",
+                tfSentence: "It took Mia nearly two weeks to <strong>get over</strong> that bad winter cold.",
+                mcSentence: "Drink plenty of water and rest so you can [GAP] your fever quickly."
+            },
+            {
+                id: 79,
+                verb: "pass away",
+                meaning: "a polite way to say that someone dies",
+                falseMeaning: "to graduate from university with honors",
+                tfSentence: "Everyone in the town was sad when the kind old baker <strong>passed away</strong> at age 94.",
+                mcSentence: "Her great-grandmother lived a very happy life and [GAP] peacefully in her sleep."
+            },
+            {
+                id: 80,
+                verb: "take part in",
+                meaning: "to participate or join in an activity or event with other people",
+                falseMeaning: "to watch an event on TV from your sofa",
+                tfSentence: "Over two hundred runners will <strong>take part in</strong> the charity fun run this Sunday.",
+                mcSentence: "Do you plan to [GAP] the school talent show next month?"
+            }
+        ];
+
+        // Verbs 81-240, stored compactly as [verb, meaning, falseMeaning, tfSentence, mcSentence]
+        const EXTRA_VERBS = [
+["sit down","to move your body into a seated position","to jump up from a chair","Please <strong>sit down</strong> and make yourself comfortable.","The teacher asked the students to [GAP] and open their books."],
+["stand up","to rise onto your feet from a sitting position","to sit on the floor","Everyone had to <strong>stand up</strong> when the headteacher came into the room.","If the bus is full, you may have to [GAP] all the way home."],
+["come in","to enter a room or building","to leave a room quietly","Please <strong>come in</strong> and take off your coat.","Don't stand outside in the rain—[GAP] and have a hot drink!"],
+["come over","to visit someone at their home","to move away from someone's house","Why don't you <strong>come over</strong> for dinner on Friday?","My friends are going to [GAP] to my place to watch the football match."],
+["come back","to return to the place where the speaker is","to leave and never return","Please <strong>come back</strong> tomorrow when the shop is open.","I will [GAP] as soon as I finish work."],
+["go back","to return to a place where you were before","to walk forward to a new place","I left my umbrella at the café, so I have to <strong>go back</strong>.","We loved the village so much that we want to [GAP] there next summer."],
+["get back","to return home or to a place","to leave home for the first time","What time did you <strong>get back</strong> from work yesterday?","I will call you as soon as I [GAP] from the gym."],
+["get together","to meet socially with friends or family","to separate from a group","Our family likes to <strong>get together</strong> every Sunday for lunch.","Let's [GAP] at the weekend and play some board games."],
+["take back","to return something to a shop or to its owner","to buy extra items from a shop","The shirt was too small, so I'm going to <strong>take back</strong> the shirt to the shop.","If the TV doesn't work, you can [GAP] the TV to the store within 30 days."],
+["take out","to remove something from a place or container","to put something inside a box","Could you <strong>take out</strong> the rubbish before you go to bed?","Please [GAP] your phone from your bag and switch it off."],
+["take away","to remove something, or to buy food to eat somewhere else","to bring food into a restaurant","We ordered two pizzas to <strong>take away</strong>.","Would you like to eat here or [GAP]?"],
+["take over","to start controlling or doing something that someone else did before","to stop working for a long holiday","My sister will <strong>take over</strong> the family shop when my parents retire.","Can you [GAP] the driving? I'm feeling very tired."],
+["bring back","to return something or carry it back with you","to send something far away","Please <strong>bring back</strong> my books next week.","I'll [GAP] some chocolates from my trip to Belgium."],
+["put away","to put something in the place where it is kept","to leave something on the floor","Please <strong>put away</strong> your toys before dinner.","After dinner, [GAP] the clean plates in the cupboard."],
+["put back","to return something to its original place","to throw something into the bin","Please <strong>put back</strong> the scissors when you have finished.","Don't forget to [GAP] the milk in the fridge."],
+["put down","to place something on a surface and stop holding it","to pick up something heavy","She <strong>put down</strong> her heavy bag and sat on the bench.","You can [GAP] your bags here while I look for the keys."],
+["pick out","to choose something from a group","to lose something in a crowd","Mum helped me <strong>pick out</strong> a birthday present for Dad.","It took me an hour to [GAP] a new sofa for the living room."],
+["hold on","to wait for a short time, or to grip something firmly","to put the phone down immediately","<strong>Hold on</strong> a second, I'll just find my keys.","Please [GAP] a minute—I need to find my glasses."],
+["hold up","to delay someone or something","to make something go faster","An accident <strong>held up</strong> the traffic for an hour.","Heavy snow can [GAP] all the trains on this line."],
+["hang up","to end a phone call, or to put clothes on a hook or hanger","to start a phone call","She was so angry that she <strong>hung up</strong> the phone.","When you finish the call, don't forget to [GAP] the phone."],
+["call back","to phone someone again, or to return a phone call","to ring someone's doorbell","I'm busy now, but I'll <strong>call back</strong> in ten minutes.","The manager is in a meeting; please [GAP] this afternoon."],
+["pass on","to give information or an object to another person","to refuse to listen to someone","Can you <strong>pass on</strong> this message to your sister?","Please [GAP] my best wishes to your parents."],
+["hand out","to give something to each person in a group","to collect things from people","The teacher <strong>handed out</strong> the exam papers.","Two volunteers will [GAP] free water bottles at the finish line."],
+["give out","to give things to many people","to take things away from people","They <strong>gave out</strong> free leaflets outside the station.","At the party, we will [GAP] small gifts to all the children."],
+["give away","to give something to someone for free","to sell something for a high price","I <strong>gave away</strong> my old bike to a neighbour.","We want to [GAP] our old books instead of throwing them in the bin."],
+["get away","to escape, or to go away for a break","to stay in the same place","We need to <strong>get away</strong> from the city for a weekend.","The thief tried to [GAP], but the police caught him."],
+["get through","to manage to finish or survive something difficult","to give up on a hard job","It was a long week, but we managed to <strong>get through</strong> it together.","I have so much homework that I don't know how I'll [GAP] all of it."],
+["get by","to manage to live or cope with very little","to become very rich","We can <strong>get by</strong> on a small salary if we are careful.","My Spanish isn't perfect, but I can [GAP] when I travel."],
+["get in","to enter a place or vehicle, or to arrive","to leave a car","The taxi was waiting, so we quickly <strong>got in</strong>.","Our flight should [GAP] at about ten o'clock."],
+["get out","to leave a place or vehicle","to enter a vehicle","Let's <strong>get out</strong> of the car and look at the view.","The room was so hot that I needed to [GAP] for some fresh air."],
+["go away","to leave a place, especially for a holiday","to come home from a holiday","We always <strong>go away</strong> for a week in August.","I'm going to [GAP] this weekend to visit my grandparents."],
+["go ahead","to begin or continue; to do something after getting permission","to wait before starting","'Can I sit here?' 'Yes, <strong>go ahead</strong>.'","You can [GAP] and start eating—I'll join you soon."],
+["go through","to experience something difficult, or to check something carefully","to avoid something unpleasant","She <strong>went through</strong> a difficult time after losing her job.","I need to [GAP] my emails before the meeting."],
+["go over","to check or review something carefully","to ignore something completely","Before the exam, I <strong>went over</strong> my notes twice.","Can we [GAP] the plan once more before the meeting?"],
+["go off","to ring or make a noise (an alarm), or to become bad (food)","to stay silent","My alarm <strong>went off</strong> at six, but I didn't hear it.","Put the milk in the fridge or it will [GAP]."],
+["go up","to increase or rise","to become smaller","Prices have <strong>gone up</strong> a lot this year.","The temperature will [GAP] to 30 degrees tomorrow."],
+["go down","to decrease or fall","to become bigger","The temperature <strong>went down</strong> a lot after sunset.","I hope the price of petrol will [GAP] soon."],
+["come up with","to think of an idea or a plan","to forget an idea","Can you <strong>come up with</strong> a good name for our band?","We need to [GAP] a plan before Friday."],
+["come out","to be published or released","to disappear forever","Their new album <strong>comes out</strong> next Friday.","The film is going to [GAP] in cinemas in March."],
+["come down","to move from a higher place to a lower place","to go up to a higher floor","Please <strong>come down</strong> for breakfast—it's ready!","The cat climbed the tree and wouldn't [GAP]."],
+["look around","to walk through a place to see what it is like","to close your eyes in a place","We had an hour to <strong>look around</strong> the old castle.","Can I just [GAP] the shop before I decide?"],
+["look through","to read or check something quickly","to break a window","I <strong>looked through</strong> the photos and chose my favourite.","Please [GAP] this document and tell me what you think."],
+["look into","to investigate or study a problem","to ignore a problem","The manager promised to <strong>look into</strong> the complaint.","The police will [GAP] the robbery next week."],
+["turn around","to change direction and face the opposite way","to walk straight ahead","We took the wrong road, so we had to <strong>turn around</strong>.","Don't [GAP]—I have a surprise for you!"],
+["turn into","to become something different","to stay exactly the same","The sunny morning <strong>turned into</strong> a stormy afternoon.","In winter, the pond can [GAP] a huge sheet of ice."],
+["turn out","to end in a particular way, or to prove to be","to begin in a bad way","The party <strong>turned out</strong> to be a lot of fun.","I hope everything will [GAP] well in the end."],
+["plug in","to connect a device to the electricity","to disconnect a device","Don't forget to <strong>plug in</strong> your phone before you go to bed.","The battery is dead, so we need to [GAP] the laptop."],
+["shut down","to turn off a computer, or to close a business","to start a computer","My computer <strong>shut down</strong> in the middle of my work.","Many small shops had to [GAP] during the crisis."],
+["start over","to begin again from the beginning","to continue from the middle","I made a mistake, so I had to <strong>start over</strong>.","The page is full of errors, so let's [GAP] with a clean sheet."],
+["back up","to make a copy of computer files, or to move a vehicle backwards","to delete files permanently","You should always <strong>back up</strong> your photos in case your phone breaks.","You should [GAP] your important files every week."],
+["click on","to press a mouse button on something on a screen","to switch off a screen","<strong>Click on</strong> the blue link to open the website.","To start the game, [GAP] the green button."],
+["sign up","to register for something","to cancel something","I <strong>signed up</strong> for a pottery class at the community centre.","Why don't you [GAP] for the football team this year?"],
+["fill up","to make something completely full","to pour out all the liquid","We stopped to <strong>fill up</strong> the car with petrol.","Please [GAP] the water jug before the guests arrive."],
+["add up","to calculate a total","to take numbers away","If you <strong>add up</strong> all the bills, it's more than I thought.","Let's [GAP] the numbers to see how much we spent."],
+["mix up","to confuse one thing with another","to separate things clearly","I always <strong>mix up</strong> the twins' names.","The two words are similar, so it's easy to [GAP] their meanings."],
+["cut up","to cut something into small pieces","to put pieces together","She <strong>cut up</strong> the apples for the fruit salad.","Can you [GAP] the vegetables for the soup?"],
+["cut out","to remove something by cutting","to add something to a text","The children <strong>cut out</strong> paper stars for the party.","I want to [GAP] this recipe from the newspaper."],
+["heat up","to make food warm, or to become warm","to freeze food","I'll <strong>heat up</strong> the soup in the microwave.","Can you [GAP] the pizza from yesterday?"],
+["pour out","to let a liquid flow out of a container","to drink something quickly","She <strong>poured out</strong> two glasses of lemonade.","Please [GAP] the tea while it's still hot."],
+["dress up","to wear special or smart clothes","to take off your clothes","The children love to <strong>dress up</strong> as pirates at Halloween.","You don't have to [GAP] for the party—jeans are fine."],
+["wrap up","to cover something in paper, or to finish something","to take paper off a present","We <strong>wrapped up</strong> the meeting at five o'clock.","Could you [GAP] the present in blue paper?"],
+["read out","to say written words aloud","to read silently","The teacher <strong>read out</strong> the names of the winners.","Please [GAP] the instructions so everyone can hear."],
+["pull over","to drive to the side of the road and stop","to speed up on the motorway","The police officer asked him to <strong>pull over</strong>.","I feel sick—can you [GAP] for a moment?"],
+["pull up","to stop a vehicle at a place","to drive away fast","A big red bus <strong>pulled up</strong> outside the school.","The taxi will [GAP] in front of the hotel."],
+["pull out","to take something out by pulling","to push something in","He <strong>pulled out</strong> a chair for her.","The dentist had to [GAP] the bad tooth."],
+["speed up","to go faster","to go slower","The driver <strong>sped up</strong> to catch the green light.","We need to [GAP] if we want to arrive on time."],
+["run away","to escape by running","to run towards a place","The little boy <strong>ran away</strong> when he saw the big dog.","Don't [GAP]—let's talk about the problem."],
+["run over","to hit someone or something with a vehicle","to drive carefully around something","Careful! You nearly <strong>ran over</strong> that cat!","Drive slowly so you don't [GAP] anything on the road."],
+["fall over","to lose your balance and drop to the ground","to stand very still","The old man <strong>fell over</strong> on the icy pavement.","Be careful on the ice or you will [GAP]."],
+["doze off","to fall asleep for a short time without planning to","to wake up suddenly","Grandpa often <strong>dozes off</strong> in front of the TV.","The film was so boring that I began to [GAP]."],
+["fall behind","to move or progress more slowly than others","to move in front of others","He was ill for weeks and <strong>fell behind</strong> in class.","If you miss too many lessons, you will [GAP]."],
+["fall apart","to break into pieces","to become stronger","My old umbrella <strong>fell apart</strong> in the wind.","This cheap chair will [GAP] after a few weeks."],
+["knock over","to hit something so that it falls","to build something upright","The cat <strong>knocked over</strong> a vase of flowers.","Be careful not to [GAP] your drink."],
+["break in","to enter a building illegally","to leave a building quietly","Someone <strong>broke in</strong> through the kitchen window last night.","Thieves tried to [GAP] but the alarm scared them away."],
+["break into","to enter a building or car by force","to escape from a prison","Burglars <strong>broke into</strong> the shop at night.","Someone tried to [GAP] my car last night."],
+["break out","to start suddenly (a fire, a fight or a war)","to end peacefully","A fire <strong>broke out</strong> in the kitchen of the restaurant.","A fight could [GAP] if they keep arguing."],
+["blow up","to fill something with air, or to explode","to let the air out of something","We need to <strong>blow up</strong> forty balloons for the party.","Can you help me [GAP] the beach ball?"],
+["blow out","to stop a flame by blowing on it","to light a candle","She made a wish and <strong>blew out</strong> the candles.","Please [GAP] the candles before you go to bed."],
+["burn down","to be destroyed by fire","to be built from stone","The old barn <strong>burned down</strong> in the storm.","If you leave candles alone, the house might [GAP]."],
+["burn out","to become extremely tired from working too hard","to feel full of energy","She worked so hard that she <strong>burned out</strong>.","If you never rest, you will [GAP]."],
+["settle down","to become calm, or to start a quiet life in one place","to travel constantly","After years abroad, he <strong>settled down</strong> in his home town.","The children took a while to [GAP] after the film."],
+["settle in","to get used to a new home, school or job","to move out of a house","It took a few weeks to <strong>settle in</strong> at the new school.","I hope you [GAP] quickly in your new flat."],
+["stand out","to be easy to notice","to be hard to see","Her bright red coat made her <strong>stand out</strong> in the crowd.","I wore a yellow hat to [GAP] in the photo."],
+["stick to","to continue to follow a plan or rule","to change a plan often","I'm trying to <strong>stick to</strong> my diet this month.","It's hard to [GAP] a budget when everything costs more."],
+["hold back","to stop yourself or others from doing something","to push someone forward","She tried to <strong>hold back</strong> her tears at the airport.","The police had to [GAP] the crowd."],
+["take after","to look or behave like an older family member","to look completely different from your family","He <strong>takes after</strong> his father—they are both very funny.","Everyone says I [GAP] my mother."],
+["look up to","to admire and respect someone","to look down at someone","I really <strong>look up to</strong> my grandmother.","Children often [GAP] their older brothers and sisters."],
+["look down on","to think you are better than someone else","to admire someone","Good managers never <strong>look down on</strong> their staff.","It is unkind to [GAP] people who have less money."],
+["make out","to see or hear something with difficulty","to see something very clearly","I couldn't <strong>make out</strong> the writing on the old sign.","It was so foggy that we could barely [GAP] the road."],
+["make up for","to do something that corrects a mistake or a loss","to repeat a mistake","I bought flowers to <strong>make up for</strong> forgetting her birthday.","He worked extra hours to [GAP] the time he had lost."],
+["mess up","to spoil something or do it badly","to do something perfectly","I <strong>messed up</strong> the recipe and added salt instead of sugar.","Try not to [GAP] your interview by arriving late."],
+["miss out","to lose a chance to do or enjoy something","to take every opportunity","Come with us! You don't want to <strong>miss out</strong>.","I felt sad because I would [GAP] on the school trip."],
+["depend on","to be decided by something else","to be completely separate from something","Our picnic <strong>depends on</strong> the weather.","Whether we go out will [GAP] how tired I am."],
+["agree with","to have the same opinion as someone","to have a different opinion from someone","I <strong>agree with</strong> you—that film was too long.","I don't think I [GAP] you about that."],
+["apply for","to ask formally for a job, a course or a place","to offer a job to someone","She <strong>applied for</strong> a job at the local library.","I'm going to [GAP] a visa next month."],
+["wait for","to stay in a place until someone arrives or something happens","to hurry away from a place","We <strong>waited for</strong> the bus for twenty minutes.","I will [GAP] you outside the cinema."],
+["ask for","to request something","to refuse something","Don't be shy to <strong>ask for</strong> help if you need it.","I'd like to [GAP] a table by the window."],
+["care for","to look after someone","to ignore someone","Nurses <strong>care for</strong> patients in the hospital.","She stayed at home to [GAP] her sick mother."],
+["believe in","to think that something exists or is true or good","to doubt that something exists","My little brother still <strong>believes in</strong> Father Christmas.","I [GAP] ghosts, but my sister doesn't."],
+["laugh at","to find someone or something funny","to cry about something","Don't <strong>laugh at</strong> me—I'm trying my best!","The audience began to [GAP] the clown's silly jokes."],
+["listen to","to pay attention to a sound or a person","to speak very loudly","I like to <strong>listen to</strong> music on the bus.","Please [GAP] the teacher carefully."],
+["talk over","to discuss something before deciding","to speak very quietly","Let's <strong>talk over</strong> the plan before we decide.","I need to [GAP] my idea with my parents."],
+["think over","to consider something carefully before deciding","to forget something quickly","Take a few days to <strong>think over</strong> the offer.","I'd like to [GAP] your suggestion before I decide."],
+["work on","to spend time making or improving something","to stop doing something","He is <strong>working on</strong> a new novel.","I'm going to [GAP] my English this year."],
+["fit in","to feel that you belong to a group","to feel unwelcome in a group","It was hard to <strong>fit in</strong> at the new school.","I hope the new student will [GAP] with the class."],
+["join in","to take part in an activity","to leave an activity","Everyone <strong>joined in</strong> the singing.","We're playing cards—do you want to [GAP]?"],
+["carry out","to do or complete a task, plan or experiment","to cancel a plan","Scientists <strong>carried out</strong> an experiment last week.","The company will [GAP] a survey next month."],
+["point out","to draw attention to a fact or a mistake","to hide a fact","She <strong>pointed out</strong> a mistake on the first page.","I'd like to [GAP] that the shop closes at five."],
+["rule out","to decide that something is not possible","to decide that something is certain","The doctor <strong>ruled out</strong> a serious illness.","We can't [GAP] the possibility of rain."],
+["back out","to decide not to do something you agreed to do","to join a plan eagerly","He <strong>backed out</strong> of the trip at the last minute.","You promised to help, so don't [GAP] now."],
+["sum up","to give the main points of something in a short way","to explain something in great detail","Can you <strong>sum up</strong> the story in two sentences?","At the end of the talk, the teacher will [GAP] the main ideas."],
+["pass out","to faint, or to hand things to people","to wake up suddenly","He felt dizzy in the heat and nearly <strong>passed out</strong>.","It was so hot that some people started to [GAP]."],
+["wear out","to use something until it is too damaged to use","to buy something new","I <strong>wore out</strong> my trainers by running every day.","Children can [GAP] their shoes very quickly."],
+["wear off","to slowly disappear","to start strongly","The effect of the medicine <strong>wore off</strong> after a few hours.","Wait for the effect to [GAP] before you drive."],
+["use up","to finish all of something","to buy more of something","We <strong>used up</strong> all the milk this morning.","Try not to [GAP] all the hot water."],
+["pay off","to finish paying a debt completely","to borrow more money","She finally <strong>paid off</strong> her student loan.","I want to [GAP] my credit card this year."],
+["top up","to add more to something that is partly full","to empty a container","I need to <strong>top up</strong> my phone with ten euros.","Can I [GAP] your glass with some more juice?"],
+["show off","to try to impress people","to hide your skills","He likes to <strong>show off</strong> his new car.","Don't [GAP] in front of your friends."],
+["speak up","to talk more loudly","to whisper","Could you <strong>speak up</strong>? I can't hear you.","If you disagree, please [GAP]."],
+["open up","to start to talk about your feelings","to stay silent about your feelings","It took him time to <strong>open up</strong> about his problems.","Shy children sometimes need time to [GAP]."],
+["cheer on","to shout to encourage a person or team","to shout at a team to stop","Fans came to <strong>cheer on</strong> the runners.","We went to the stadium to [GAP] our team."],
+["tell off","to speak angrily to someone who has done something wrong","to praise someone","The teacher <strong>told off</strong> the boys for running in the corridor.","Dad will [GAP] the kids if they play near the road."],
+["drop in","to visit someone without planning to","to fall into water","Feel free to <strong>drop in</strong> any time.","I might [GAP] on my way home."],
+["stop by","to visit a place for a short time","to stay somewhere for a long time","I'll <strong>stop by</strong> your office after lunch.","Can you [GAP] the pharmacy on your way home?"],
+["see off","to say goodbye to someone who is leaving","to welcome someone who is arriving","We went to the station to <strong>see off</strong> my grandparents.","I want to [GAP] my cousin at the airport."],
+["wait up","to stay awake until someone comes home","to go to bed early","Don't <strong>wait up</strong> for me, I'll be late.","Mum always used to [GAP] for us after parties."],
+["stay up","to not go to bed until late","to wake up early","We <strong>stayed up</strong> until midnight watching films.","Children love to [GAP] late on New Year's Eve."],
+["sleep in","to sleep later than usual in the morning","to sleep outdoors","On Sundays I love to <strong>sleep in</strong> until ten.","It's a holiday tomorrow, so we can [GAP]."],
+["lie down","to rest with your body flat","to stand up straight","I have a headache, so I'm going to <strong>lie down</strong>.","You look tired—why not [GAP] for an hour?"],
+["wind down","to relax after a busy or stressful time","to become more nervous","A hot bath helps me <strong>wind down</strong> after work.","I read a book in the evening to [GAP]."],
+["chill out","to relax and do nothing special","to feel very angry","On Sundays I just <strong>chill out</strong> at home.","Let's [GAP] on the sofa and watch a series."],
+["cut off","to stop the supply of something, or to interrupt a connection","to connect something","We were <strong>cut off</strong> in the middle of the phone call.","The company will [GAP] the water if you don't pay."],
+["grow out of","to become too big or too mature for something","to grow into something bigger","My son has <strong>grown out of</strong> his old coat.","Most children [GAP] their fear of the dark."],
+["keep on","to continue doing something","to stop doing something","If you <strong>keep on</strong> practising, you'll improve.","Don't give up—[GAP] trying!"],
+["keep out","to not enter, or to prevent something from entering","to go inside","The sign says 'Danger—<strong>keep out</strong>'.","Close the door to [GAP] the cold air."],
+["leave out","to not include something or someone","to include something or someone","She <strong>left out</strong> the sugar because she's on a diet.","Don't [GAP] any important details in your report."],
+["let in","to allow someone or something to enter","to keep someone or something outside","Could you <strong>let in</strong> the cat? She's at the door.","Open the window to [GAP] some fresh air."],
+["lock up","to make a building safe by locking it","to open all the windows","Please <strong>lock up</strong> when you leave the office.","Who is going to [GAP] the shop tonight?"],
+["line up","to stand in a row, one behind another","to run around a room","The students <strong>lined up</strong> outside the classroom.","Please [GAP] at the counter."],
+["clear up","to make a place tidy, or (weather) to become brighter","to make a place dirtier","Let's <strong>clear up</strong> the mess in the garage.","I hope the weather will [GAP] by lunchtime."],
+["clear out","to tidy a place by removing things you don't need","to fill a place with things","I'm going to <strong>clear out</strong> my wardrobe at the weekend.","It's time to [GAP] the garage."],
+["dry up","to dry dishes with a towel after washing them","to wash dishes in soapy water","While I wash, can you <strong>dry up</strong> the plates?","I'll wash the cups if you [GAP] the plates."],
+["hang around","to spend time somewhere doing nothing special","to leave a place quickly","Teenagers often <strong>hang around</strong> the park after school.","I don't want to [GAP] here all afternoon."],
+["mess around","to play or waste time instead of doing something useful","to work very hard","Stop <strong>messing around</strong> and do your homework!","The kids like to [GAP] in the garden."],
+["head for","to go in the direction of a place","to leave a place behind","After lunch we <strong>headed for</strong> the beach.","It's late—let's [GAP] home."],
+["set out","to begin a journey","to arrive at a destination","They <strong>set out</strong> at dawn.","We plan to [GAP] early to avoid the heat."],
+["pack up","to put things into bags or boxes before leaving","to take things out of bags","We <strong>packed up</strong> the tent and went home.","It's late, so let's [GAP] and go home."],
+["move on","to go to the next thing, or to stop thinking about the past","to stay in the same place","Let's <strong>move on</strong> to the next topic.","It's time to [GAP] and forget the argument."],
+["step in","to get involved in order to help","to refuse to help","When the children began to argue, their mum <strong>stepped in</strong>.","If there is a problem, the manager will [GAP]."],
+["spread out","to move apart so that you cover a larger area","to gather close together","The hikers <strong>spread out</strong> across the field.","Please [GAP] so everyone has enough space."],
+["stock up","to buy a large supply of something","to use up all your supplies","We <strong>stocked up</strong> on food before the storm.","Let's [GAP] on drinks for the party."],
+["take on","to accept work or responsibility, or to employ someone","to refuse extra work","She <strong>took on</strong> extra work before the holidays.","I can't [GAP] any more projects this month."],
+["try out","to test something to see if it is good","to ignore something completely","I want to <strong>try out</strong> my new camera.","You should [GAP] the bike before you buy it."],
+["wipe up","to clean up a liquid with a cloth","to spill a liquid on purpose","Please <strong>wipe up</strong> the spilled milk.","Quick, [GAP] the water before somebody slips!"],
+["write up","to write something in full from your notes","to delete something you wrote","I need to <strong>write up</strong> my notes from the meeting.","She will [GAP] the results of her experiment tonight."],
+["come along","to go somewhere with someone","to stay behind","We're going swimming—do you want to <strong>come along</strong>?","Why not [GAP] to the concert with us?"],
+["drop out","to leave school or a course before you finish it","to finish a course with top marks","He <strong>dropped out</strong> of university after one year.","Many students [GAP] because the course is too difficult."],
+["give in","to stop resisting and agree to something","to keep fighting against something","After an hour, Dad <strong>gave in</strong> and bought the toy.","I promised not to eat chocolate, but I might [GAP]."],
+["throw out","to get rid of something you don't want","to keep something carefully","I <strong>threw out</strong> all my old magazines.","It's time to [GAP] those broken toys."],
+["put up with","to accept something annoying without complaining","to refuse to accept something","I can't <strong>put up with</strong> this noise any longer.","How do you [GAP] such a messy flatmate?"]
+];
+        EXTRA_VERBS.forEach((v, i) => PHRASAL_VERBS_BANK.push({
+            id: 81 + i, verb: v[0], meaning: v[1], falseMeaning: v[2], tfSentence: v[3], mcSentence: v[4]
+        }));
+
+        /**
+         * Exercise 3 texts: each is a complete, natural text (email, diary, blog...) written around 6 phrasal verbs.
+         * Gaps are marked [1]..[6] in the body. gaps[i] = [verb in the bank, correct form used in the text].
+         */
+        const EX3_TEXTS = [
+{type:"Email",subject:"My new flat",greeting:"Hi Alex,",sign:"Sam",
+body:"Big news – I finally [1] to my new flat last Saturday! My brother helped me carry all the boxes upstairs, and then we [2] the Wi-Fi so that I could watch TV in the evening. By seven o'clock we [3] tea and milk, so we ordered a pizza instead.\n\nIt will probably take me a few days to [4] all these boxes. At the moment I'm [5] my clothes in the wardrobe, and the kitchen is still a mess. But I love the place, and I think I'll [6] quickly. Come and see it soon!",
+gaps:[["move in","moved in"],["set up","set up"],["run out of","had run out of"],["sort out","sort out"],["hang up","hanging up"],["settle in","settle in"]]},
+{type:"Diary",subject:"A terrible Monday",greeting:"Dear diary,",sign:"",
+body:"Today was a disaster. My alarm didn't [1], so I woke up very late. I only had ten minutes, so I [2] the first clothes I found and ran to the bus stop. There were no free seats on the bus, so I had to [3] for the whole journey.\n\nHalfway into town the bus [4] and we all had to wait for another one. When I finally [5] at work, my boss was already angry. I'm so tired. I'll go to bed early tonight and [6] a bit earlier tomorrow.",
+gaps:[["go off","go off"],["put on","put on"],["stand up","stand up"],["break down","broke down"],["show up","showed up"],["get up","get up"]]},
+{type:"Blog post",subject:"A day in Annecy",greeting:"",sign:"",
+body:"Last Saturday we [1] at seven in the morning because we wanted to avoid the traffic. We left the car at the station and [2] a small train that took us along the river. When we [3] the train in Annecy, the sun was shining over the lake.\n\nWe [4] the old town for a couple of hours and took lots of photos. On the way back we [5] a little bakery for coffee and a pastry, and in the late afternoon we [6] the station, tired but very happy.",
+gaps:[["set off","set off"],["get on","got on"],["get off","got off"],["look around","looked around"],["stop by","stopped by"],["head for","headed for"]]},
+{type:"Email",subject:"Greetings from Lisbon",greeting:"Hi Mia,",sign:"Lena",
+body:"Greetings from Lisbon! We [1] at the hotel around noon, but our room wasn't ready, so we had to [2] two hours in the lobby. The manager was very sorry and gave us a free breakfast.\n\nTomorrow we [3] at eleven, but we'll leave our bags at the hotel and walk around until the evening train. The receptionist helped me [4] where the best restaurants are, and we're [5] trying the fish by the river. I'll [6] a nice souvenir for you, I promise!",
+gaps:[["check in","checked in"],["wait for","wait for"],["check out","check out"],["find out","find out"],["look forward to","looking forward to"],["pick out","pick out"]]},
+{type:"Diary",subject:"Dinner with friends",greeting:"Dear diary,",sign:"",
+body:"Yesterday I invited three friends for dinner. In the morning I [1] on vegetables and cheese at the market because my fridge was almost empty. In the afternoon I [2] the onions and tomatoes for the sauce and [3] some soup for the starter.\n\nWhen my friends arrived, Lena [4] the juice into glasses while I put the pasta on the table. Unfortunately, Tom knocked a glass over, so we had to [5] the juice quickly. After dinner everyone helped me [6] the kitchen, and I went to bed happy and exhausted.",
+gaps:[["stock up","stocked up"],["cut up","cut up"],["heat up","heated up"],["pour out","poured out"],["wipe up","wipe up"],["tidy up","tidy up"]]},
+{type:"Email",subject:"My running story",greeting:"Hi Jo,",sign:"Kim",
+body:"Last January I decided to [1] running because I wanted to get fit. At first I couldn't run for more than five minutes, and after two weeks I almost wanted to [2]. But my sister told me to [3] and not to worry about speed.\n\nNow I always [4] before I start and [5] with a slow walk at the end. Last month I even [6] for a ten-kilometre race in the park. I'll tell you how it goes!",
+gaps:[["take up","take up"],["give up","give up"],["carry on","carry on"],["warm up","warm up"],["cool down","cool down"],["sign up","signed up"]]},
+{type:"Blog post",subject:"My laptop disaster",greeting:"",sign:"",
+body:"This morning my laptop wouldn't start. First I [1] the charger because the battery was empty, and then I [2] the laptop, but the screen stayed black for five minutes. When it finally started, I tried to [3] to my email account.\n\nThen I made a silly mistake: I [4] a strange link in a message, and the computer [5] by itself. Luckily I didn't lose anything. From now on I'll [6] my files every week, just in case.",
+gaps:[["plug in","plugged in"],["turn on","turned on"],["log in","log in"],["click on","clicked on"],["shut down","shut down"],["back up","back up"]]},
+{type:"Email",subject:"Back together",greeting:"Hi Tom,",sign:"Ella",
+body:"Do you remember Jess? We always [1] each other when we were at school, but two years ago we [2] each other over a stupid argument and stopped speaking. Last week she sent me a message and we [3] at last.\n\nOn Saturday we [4] at a café and talked for hours. It was wonderful to [5] her after so long. Now we [6] every weekend again, just like before!",
+gaps:[["get along with","got along with"],["fall out with","fell out with"],["make up","made up"],["get together","got together"],["catch up with","catch up with"],["hang out","hang out"]]},
+{type:"Message",subject:"Shopping day",greeting:"Hi Chloe,",sign:"Zoe",
+body:"We had a great day in town yesterday! First we [1] the sale rails in three different shops. In one of them I [2] a blue jacket and I loved it, but it cost too much. I've been [3] for a new coat since September, so I'll wait.\n\nIn another shop I had to [4] a sweater I bought last week because it had a hole in it, and I [5] a refund. By the end of the day we were tired, but we couldn't wait to [6] our new clothes to everyone!",
+gaps:[["look through","looked through"],["try on","tried on"],["save up","saving up"],["take back","take back"],["ask for","asked for"],["show off","show off"]]},
+{type:"Email",subject:"Project report",greeting:"Dear Mr Clarke,",sign:"Daniel",
+body:"I'm writing to tell you about my progress. I've been [1] my project report all week, and it's nearly finished. To collect information, my classmates and I [2] a survey among fifty students.\n\nIn the conclusion I [3] the main results in one page. My teacher [4] a few mistakes in the first draft, so I corrected them. I'll [5] the final version on Friday morning, but first I have to [6] the last few changes tonight.",
+gaps:[["work on","working on"],["carry out","carried out"],["sum up","summed up"],["point out","pointed out"],["hand in","hand in"],["wrap up","wrap up"]]},
+{type:"Diary",subject:"A rainy Sunday",greeting:"Dear diary,",sign:"",
+body:"We wanted to have a barbecue today, but it rained all morning, so we [1] the barbecue until the afternoon. Unfortunately, the weather [2] to be even worse than the forecast said. In the end we had to [3] the whole thing.\n\nWe decided to [4] and watch films with a big bowl of popcorn instead. Around seven the sky started to [5], so we put on our coats and [6] for a short walk. It felt great to breathe fresh air after a whole day inside.",
+gaps:[["put off","put off"],["turn out","turned out"],["call off","call off"],["stay in","stay in"],["clear up","clear up"],["go out","went out"]]},
+{type:"Blog post",subject:"Growing up",greeting:"",sign:"",
+body:"I [1] in a small village with my two sisters. My parents [2] three children with a lot of love, and when my mum was at work, my grandmother [3] us.\n\nPeople say I [4] my father because we both love cooking and bad jokes. I always [5] my older sister: she was brave and clever, and she taught me to ride a bike. I was very shy as a child, but I slowly [6] my shyness when I started secondary school.",
+gaps:[["grow up","grew up"],["bring up","brought up"],["look after","looked after"],["take after","take after"],["look up to","looked up to"],["grow out of","grew out of"]]},
+{type:"Story",subject:"The airport run",greeting:"",sign:"",
+body:"Last Friday I had to [1] my cousin Emma from her flat at five o'clock in the morning to take her to the airport. A road accident [2] the traffic on the motorway for half an hour, and we were afraid she would miss her flight.\n\nWhen we finally [3] in front of the terminal, Emma jumped out and ran inside. She [4] security in only ten minutes and caught her plane! I was so relieved. I [5] and drove home slowly, and I [6] just in time for breakfast.",
+gaps:[["pick up","pick up"],["hold up","held up"],["pull up","pulled up"],["get through","got through"],["turn around","turned around"],["get back","got back"]]},
+{type:"Email",subject:"Noisy neighbours",greeting:"Dear Mr Hall,",sign:"Anna Lopez",
+body:"I'm writing about the noise in our building. For six months I have had to [1] loud music from the flat upstairs almost every night. I asked the neighbours politely to [2] the volume, but nothing changed.\n\nI phoned your office twice, and each time your assistant promised to [3], but nobody did. Fortunately, the neighbours finally decided to [4] last week, and a quiet young couple [5] yesterday. I hope the building will now [6] and that I can finally sleep. Thank you for your help.",
+gaps:[["put up with","put up with"],["turn down","turn down"],["call back","call back"],["move out","move out"],["move in","moved in"],["calm down","calm down"]]},
+{type:"Message",subject:"Feeling better",greeting:"Hi Pete,",sign:"Nina",
+body:"Thanks for your message! I've been ill all week. On Monday I had a fever and a terrible headache, so I had to [1] on the sofa all day. My flatmate [2] me really well: she made soup and tea and even bought me chocolate.\n\nWhen the medicine [3], I felt awful again, but her funny stories always helped me [4]. It took me five days to [5] the cold, and I'm still tired. The doctor says I need to [6] a bit and stop working so many hours.",
+gaps:[["lie down","lie down"],["care for","cared for"],["wear off","wore off"],["cheer up","cheer up"],["get over","get over"],["slow down","slow down"]]},
+{type:"Story",subject:"An English lesson",greeting:"",sign:"",
+body:"In today's English lesson, our teacher [1] a worksheet to each student. First she [2] the instructions twice so that everybody could understand. We had to [3] the missing words in a short text.\n\nIf we didn't know a word, we could [4] new words in a dictionary. I made two mistakes, so I [5] the wrong ones and [6] the correct answers above them. At the end, the teacher gave us a smiley face!",
+gaps:[["hand out","handed out"],["read out","read out"],["fill in","fill in"],["look up","look up"],["cross out","crossed out"],["write down","wrote down"]]},
+{type:"Diary",subject:"Concert night",greeting:"Dear diary,",sign:"",
+body:"Tickets for tonight's concert [1] in less than an hour, so I was really lucky to get two! We [2] outside the hall for forty minutes before the doors opened. Before the show started, a voice asked everybody to [3] their phones.\n\nThe singer was fantastic. At one point she asked the audience to [4] the singing, and the whole hall sang with her. The concert [5] until midnight. Everybody [6] the band loudly, and nobody wanted to go home.",
+gaps:[["sell out","sold out"],["line up","lined up"],["turn off","turn off"],["join in","join in"],["go on","went on"],["cheer on","cheered on"]]},
+{type:"Email",subject:"My money plan",greeting:"Hi Dad,",sign:"Luke",
+body:"I know you worry about my money, so here is my plan. Last month I [1] all my expenses and I couldn't believe how much I spent on coffee and takeaways. I had also [2] all my savings on the trip to Rome.\n\nI still have to [3] my brother the 200 euros he lent me, so I'm going to [4] eating out for a while. I [5] my phone only when I really need to, and I hope to [6] my credit card by the summer. Please don't worry!",
+gaps:[["add up","added up"],["use up","used up"],["pay back","pay back"],["cut down on","cut down on"],["top up","top up"],["pay off","pay off"]]},
+{type:"Diary",subject:"Sunday clear-out",greeting:"Dear diary,",sign:"",
+body:"This Sunday I decided to [1] my wardrobe. I [2] a lot of old clothes that had holes and stains, and I [3] the ones I never wear to a charity shop.\n\nThen I found a box of old photos and spent two hours looking at them – I [4] every single one and remembered so many happy moments. Finally I [5] the boxes on the top shelf. Then my cat jumped on the table and [6] my careful piles of paper, so I had to start again!",
+gaps:[["clear out","clear out"],["throw out","threw out"],["give away","gave away"],["go through","went through"],["put away","put away"],["mess up","messed up"]]},
+{type:"Diary",subject:"A bad phone line",greeting:"Dear diary,",sign:"",
+body:"Yesterday I phoned the doctor's office to change my appointment. The receptionist asked me to [1] for a moment. When she came back, the line was bad, and she asked me to [2] because she couldn't hear me.\n\nThen we were [3] and I had to call again. Nobody answered, so I [4] and waited. Ten minutes later the receptionist [5] and promised to [6] my message to the doctor. Next time I'll just send an email!",
+gaps:[["hold on","hold on"],["speak up","speak up"],["cut off","cut off"],["hang up","hung up"],["call back","called back"],["pass on","pass on"]]},
+{type:"Diary",subject:"Surprise party",greeting:"Dear diary,",sign:"",
+body:"For my birthday my friends said it would be a small dinner. 'Just [1] at seven,' Max told me. When I [2], the lights were off and everyone shouted 'Surprise!'\n\nMost of my friends had [3] in funny costumes, and there was a huge cake. I [4] the candles in one go, and Max [5] pieces of cake to everybody. We danced and talked, and we [6] until two in the morning. It was the best birthday ever!",
+gaps:[["come over","come over"],["come in","came in"],["dress up","dressed up"],["blow out","blew out"],["give out","gave out"],["stay up","stayed up"]]},
+{type:"Email",subject:"My new job",greeting:"Hi Julia,",sign:"Marc",
+body:"As you know, I [1] a job in Dublin in the spring. The company [2] three new employees in September, and I was one of them! I was nervous because I wasn't sure if I would [3].\n\nMy English isn't perfect, but I can [4] in meetings, and my colleagues are very patient. At first I was too shy to talk, but now I [5] more every week. I'm tired but happy, and I'll [6] practising my English every evening.",
+gaps:[["apply for","applied for"],["take on","took on"],["fit in","fit in"],["get by","get by"],["open up","open up"],["keep on","keep on"]]},
+{type:"Blog post",subject:"A weekend camping",greeting:"",sign:"",
+body:"We [1] for the lake on Friday afternoon with a heavy tent and four sleeping bags. After we put up the tent, we [2] the air beds, which took ages. During the night it was so cold that we [3] several times.\n\nOn Saturday we [4] the marked path so that we wouldn't get lost in the forest. On Sunday morning we [5] our things, and in the afternoon we [6] to the city, tired and happy.",
+gaps:[["set out","set out"],["blow up","blew up"],["wake up","woke up"],["stick to","stuck to"],["pack up","packed up"],["go back","went back"]]},
+{type:"Diary",subject:"The lost wallet",greeting:"Dear diary,",sign:"",
+body:"On Tuesday I lost my wallet. I [1] it all over the flat for an hour, and then I [2] and sat down, feeling miserable. That evening the phone rang. A man said he [3] my wallet while walking his dog and had [4] my wallet at the police station.\n\nThe next day I [5] the wallet and checked that everything was still inside. It [6] that he lived on my street, so I gave him a bottle of wine to say thank you.",
+gaps:[["look for","looked for"],["give up","gave up"],["come across","had come across"],["hand in","handed in"],["pick up","picked up"],["turn out","turned out"]]},
+{type:"Blog post",subject:"A volunteer day",greeting:"",sign:"",
+body:"Last month I [1] for a volunteer day at our local river. On Saturday morning about thirty people met on the bank to [2] the riverbank. We [3] bottles, cans and plastic bags, and I was shocked by how much rubbish people [4] without thinking.\n\nAt noon we [5] on the grass and ate sandwiches. By four o'clock the bank had [6] a lovely place again, and we were all proud of ourselves.",
+gaps:[["sign up","signed up"],["clean up","clean up"],["pick up","picked up"],["throw away","throw away"],["sit down","sat down"],["turn into","turned into"]]},
+{type:"Email",subject:"A disappointing dinner",greeting:"Hi Sara,",sign:"Paul",
+body:"Last Friday we [1] at a new Italian restaurant, and I'm still thinking about it. We [2] a table by the window, but we had to [3] almost forty minutes before we could order.\n\nThen the waiter [4] our orders, so I got a pizza with mushrooms, which I hate! He was really sorry, and the manager [5] his mistake with free desserts. I promised myself not to eat any more, but I [6] and ordered a huge chocolate cake anyway.",
+gaps:[["eat out","ate out"],["ask for","asked for"],["wait for","wait for"],["mix up","mixed up"],["make up for","made up for"],["give in","gave in"]]},
+{type:"Story",subject:"A road trip",greeting:"",sign:"",
+body:"Last summer our family drove to the coast. Before we left, Dad [1] the car with petrol. On the motorway the traffic was moving quickly, so he had to [2] to join it. Later, in the mountains, the fog was so thick that he had to [3].\n\nA police car signalled for us to [4] so that the officers could check our papers. Everything was fine. We [5] of the car and stretched our legs for a minute, and then we [6] again and carried on to the sea.",
+gaps:[["fill up","filled up"],["speed up","speed up"],["slow down","slow down"],["pull over","pull over"],["get out","got out"],["get in","got in"]]},
+{type:"Blog post",subject:"My perfect Sunday",greeting:"",sign:"",
+body:"I love Sundays. I always [1] until ten o'clock, and then I make a big breakfast. In the morning I usually [2] on the sofa with a good book.\n\nIn the afternoon I [3] for a short nap, and I often [4] while I'm reading. In the evening I [5] with soft music and a hot bath. I never [6] too late on Sundays, because Monday morning is coming!",
+gaps:[["sleep in","sleep in"],["chill out","chill out"],["lie down","lie down"],["doze off","doze off"],["wind down","wind down"],["stay up","stay up"]]},
+{type:"Email",subject:"An old classmate",greeting:"Hi Karen,",sign:"Ben",
+body:"Guess who I [1] in the supermarket last week? Mark from our old class! We hadn't spoken since he [2] of university. He told me he had [3] a small bakery with his brother, and it's going really well.\n\nIt's difficult to [4] old friends when everyone is so busy, but we promised to [5] for dinner next month. It's nice to see how everyone has [6] with their lives.",
+gaps:[["run into","ran into"],["drop out","dropped out"],["set up","set up"],["keep up with","keep up with"],["get together","get together"],["move on","moved on"]]},
+{type:"Email",subject:"Our group project",greeting:"Dear Mr Evans,",sign:"Lucy",
+body:"Our group project was nearly a disaster. One teammate [1] a week before the deadline, and another one [2] with his part. The whole plan started to [3], and I felt really worried.\n\nLuckily Sophie [4] and organised everything. I knew I could always [5] her, because she never gives up. In the end, everything [6] fine and we got a good mark.",
+gaps:[["back out","backed out"],["fall behind","fell behind"],["fall apart","fall apart"],["step in","stepped in"],["count on","count on"],["work out","worked out"]]}
+];
+
+        // Global Application State
+        let sessionCount = 0;
+        let currentSet = [];      // 20 randomly selected phrasal verb objects
+        let ex1Items = [];        // 7 items for True/False
+        let ex2Items = [];        // 7 items for Multiple Choice
+        let ex3Items = [];        // 6 items for Drag & Drop Story
+        let ex3BankWords = [];    // 8 words (6 answers + 2 distractors)
+        let ex3Text = null;       // the text used in Exercise 3
+        let lastTextIdx = -1;     // avoids the same text twice in a row
+        let selectedChipEl = null;
+        let scores = { ex1: 0, ex2: 0, ex3: 0 };
+
+        // Utility: Fisher-Yates Shuffle
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // Verbs sharing a word (e.g. "give up" / "give in") are never used as distractors for each other
+        function wordsOf(v) { return v.split(" ").filter(w => w !== "to"); }
+        function sharesWord(verb, list) {
+            const a = wordsOf(verb);
+            return list.some(o => wordsOf(o).some(w => a.includes(w)));
+        }
+
+        // Initialize on Window Load
+        window.onload = function () {
+            renderReferenceBank(PHRASAL_VERBS_BANK);
+            generateNewSet();
+        };
+
+        // Toggle & Filter Reference Bank
+        function toggleReferenceBank() {
+            const drawer = document.getElementById("reference-bank-drawer");
+            const chevron = document.getElementById("ref-chevron");
+            const isHidden = drawer.classList.contains("hidden");
+            if (isHidden) {
+                drawer.classList.remove("hidden");
+                chevron.style.transform = "rotate(180deg)";
+            } else {
+                drawer.classList.add("hidden");
+                chevron.style.transform = "rotate(0deg)";
+            }
+        }
+
+        function renderReferenceBank(list) {
+            const grid = document.getElementById("ref-grid");
+            document.getElementById("ref-count").innerText = list.length;
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-2 text-center py-6 text-sm text-slate-500">No phrasal verbs match your search.</div>`;
+                return;
+            }
+            grid.innerHTML = list.map(item => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-indigo-300 transition">
+                    <div class="flex items-baseline justify-between gap-2">
+                        <span class="font-bold text-indigo-700 text-sm">${item.verb}</span>
+                        <span class="text-[11px] font-medium text-slate-400">#${item.id}</span>
+                    </div>
+                    <p class="text-xs font-medium text-slate-700 mt-1">${item.meaning}</p>
+                    <p class="text-xs text-slate-500 italic mt-1">"${item.tfSentence.replace(/<\/?strong>/g, '')}"</p>
+                </div>
+            `).join("");
+        }
+
+        function filterReferenceBank() {
+            const query = document.getElementById("ref-search").value.trim().toLowerCase();
+            if (!query) {
+                renderReferenceBank(PHRASAL_VERBS_BANK);
+                return;
+            }
+            const filtered = PHRASAL_VERBS_BANK.filter(item =>
+                item.verb.toLowerCase().includes(query) ||
+                item.meaning.toLowerCase().includes(query) ||
+                item.tfSentence.toLowerCase().includes(query)
+            );
+            renderReferenceBank(filtered);
+        }
+
+        // Core Session Generator: Selects 20 Unique Phrasal Verbs & Builds All 3 Exercises
+        function generateNewSet() {
+            sessionCount++;
+            document.getElementById("session-badge").innerText = `Session #${sessionCount}`;
+
+            // Reset scores & feedback banners
+            scores = { ex1: 0, ex2: 0, ex3: 0 };
+            selectedChipEl = null;
+            updateScoreUI();
+            hideFeedback("ex1-feedback");
+            hideFeedback("ex2-feedback");
+            hideFeedback("ex3-feedback");
+
+            // Exercise 3 first: pick a ready-written text containing 6 gaps
+            let textIdx;
+            do { textIdx = Math.floor(Math.random() * EX3_TEXTS.length); }
+            while (EX3_TEXTS.length > 1 && textIdx === lastTextIdx);
+            lastTextIdx = textIdx;
+            ex3Text = EX3_TEXTS[textIdx];
+            const rawEx3 = ex3Text.gaps.map(g => PHRASAL_VERBS_BANK.find(v => v.verb === g[0]));
+            const textVerbs = new Set(rawEx3.map(v => v.verb));
+
+            // 14 other unique verbs for Exercises 1 and 2
+            const others = shuffleArray(PHRASAL_VERBS_BANK.filter(v => !textVerbs.has(v.verb)));
+            const rawEx1 = others.slice(0, 7);
+            const rawEx2 = others.slice(7, 14);
+            currentSet = [...rawEx1, ...rawEx2, ...rawEx3];
+
+            // 2 extra verbs for the Exercise 3 bank that cannot be mistaken for answers
+            const usedVerbs = new Set(currentSet.map(v => v.verb));
+            const extraDistractors = shuffleArray(
+                PHRASAL_VERBS_BANK.filter(v => !usedVerbs.has(v.verb) && !sharesWord(v.verb, rawEx3.map(r => r.verb)))
+            ).slice(0, 2);
+
+            buildEx1(rawEx1);
+            buildEx2(rawEx2);
+            buildEx3(rawEx3, extraDistractors);
+        }
+
+        function hideFeedback(id) {
+            const el = document.getElementById(id);
+            el.classList.add("hidden");
+            el.innerText = "";
+        }
+
+        function showFeedback(id, correct, total) {
+            const el = document.getElementById(id);
+            el.classList.remove("hidden", "bg-emerald-50", "text-emerald-800", "border-emerald-200", "bg-rose-50", "text-rose-800", "border-rose-200", "bg-amber-50", "text-amber-800", "border-amber-200");
+            el.classList.add("border");
+
+            if (correct === total) {
+                el.classList.add("bg-emerald-50", "text-emerald-800", "border-emerald-200");
+                el.innerText = `Excellent work! You scored ${correct} out of ${total} (100%).`;
+            } else if (correct >= Math.ceil(total / 2)) {
+                el.classList.add("bg-amber-50", "text-amber-800", "border-amber-200");
+                el.innerText = `Good effort! You scored ${correct} out of ${total}. Review the highlighted items above.`;
+            } else {
+                el.classList.add("bg-rose-50", "text-rose-800", "border-rose-200");
+                el.innerText = `You scored ${correct} out of ${total}. Check the highlighted items or click "Show Answers" to review.`;
+            }
+        }
+
+        function updateScoreUI() {
+            const total = scores.ex1 + scores.ex2 + scores.ex3;
+            const pct = Math.round((total / 20) * 100);
+            document.getElementById("header-score").innerText = `${total} / 20 (${pct}%)`;
+            document.getElementById("footer-score").innerText = `${total} / 20`;
+            document.getElementById("footer-percent").innerText = `${pct}% Complete`;
+
+            document.getElementById("ex1-badge").innerText = `${scores.ex1} / 7`;
+            document.getElementById("ex2-badge").innerText = `${scores.ex2} / 7`;
+            document.getElementById("ex3-badge").innerText = `${scores.ex3} / 6`;
+        }
+
+        /* =========================================================
+           EXERCISE 1: TRUE / FALSE (7 ITEMS)
+           ========================================================= */
+        function buildEx1(items) {
+            ex1Items = items.map((item, idx) => {
+                const isTrue = Math.random() < 0.5;
+                const statementMeaning = isTrue ? item.meaning : item.falseMeaning;
+                return {
+                    index: idx,
+                    verb: item.verb,
+                    sentence: item.tfSentence,
+                    statement: `In this sentence, "${item.verb}" means "${statementMeaning}".`,
+                    correctAnswer: isTrue ? "true" : "false",
+                    actualMeaning: item.meaning,
+                    userChoice: null
+                };
+            });
+
+            const container = document.getElementById("ex1-list");
+            container.innerHTML = ex1Items.map((q, idx) => `
+                <div id="ex1-card-${idx}" class="p-4 rounded-xl border border-slate-200 bg-white transition">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="space-y-1.5">
+                            <p class="text-sm sm:text-base text-slate-900">
+                                <span class="font-bold text-indigo-600 mr-1.5">${idx + 1}.</span>
+                                ${q.sentence}
+                            </p>
+                            <p class="text-xs sm:text-sm text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200/80 inline-block">
+                                <strong>Statement:</strong> ${q.statement}
+                            </p>
+                            <p id="ex1-note-${idx}" class="hidden text-xs font-medium mt-1"></p>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" id="ex1-btn-${idx}-true" onclick="selectEx1(${idx}, 'true')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                                True
+                            </button>
+                            <button type="button" id="ex1-btn-${idx}-false" onclick="selectEx1(${idx}, 'false')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                                False
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function selectEx1(idx, value) {
+            ex1Items[idx].userChoice = value;
+            const trueBtn = document.getElementById(`ex1-btn-${idx}-true`);
+            const falseBtn = document.getElementById(`ex1-btn-${idx}-false`);
+            const card = document.getElementById(`ex1-card-${idx}`);
+            const note = document.getElementById(`ex1-note-${idx}`);
+
+            // Reset card grading colors on re-selection
+            card.className = "p-4 rounded-xl border border-slate-200 bg-white transition";
+            note.classList.add("hidden");
+
+            [trueBtn, falseBtn].forEach(btn => {
+                btn.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition cursor-pointer";
+            });
+
+            const activeBtn = value === "true" ? trueBtn : falseBtn;
+            activeBtn.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-indigo-600 bg-indigo-600 text-white shadow-sm transition cursor-pointer";
+        }
+
+        function checkEx1() {
+            let correctCount = 0;
+            ex1Items.forEach((q, idx) => {
+                const card = document.getElementById(`ex1-card-${idx}`);
+                const note = document.getElementById(`ex1-note-${idx}`);
+                note.classList.remove("hidden", "text-emerald-700", "text-rose-700");
+
+                if (q.userChoice === q.correctAnswer) {
+                    correctCount++;
+                    card.className = "p-4 rounded-xl border-2 border-emerald-400 bg-emerald-50/40 transition";
+                    note.classList.add("text-emerald-700");
+                    note.innerText = `✓ Correct! "${q.verb}" means "${q.actualMeaning}".`;
+                } else {
+                    card.className = "p-4 rounded-xl border-2 border-rose-400 bg-rose-50/40 transition";
+                    note.classList.add("text-rose-700");
+                    note.innerText = q.userChoice === null
+                        ? `✗ Not answered. Correct answer: ${q.correctAnswer.toUpperCase()} ("${q.verb}" means "${q.actualMeaning}").`
+                        : `✗ Incorrect. Correct answer: ${q.correctAnswer.toUpperCase()} ("${q.verb}" means "${q.actualMeaning}").`;
+                }
+            });
+
+            scores.ex1 = correctCount;
+            showFeedback("ex1-feedback", correctCount, 7);
+            updateScoreUI();
+        }
+
+        function showAnswersEx1() {
+            ex1Items.forEach((q, idx) => {
+                selectEx1(idx, q.correctAnswer);
+            });
+            checkEx1();
+        }
+
+        /* =========================================================
+           EXERCISE 2: MULTIPLE CHOICE (7 ITEMS)
+           ========================================================= */
+        function buildEx2(items) {
+            ex2Items = items.map((item, idx) => {
+                // Pick 3 plausible distractors from the rest of the 80-verb bank
+                const pool = PHRASAL_VERBS_BANK.filter(v => v.verb !== item.verb && !sharesWord(v.verb, [item.verb]));
+                const distractors = shuffleArray(pool).slice(0, 3).map(d => d.verb);
+                const options = shuffleArray([item.verb, ...distractors]);
+
+                return {
+                    index: idx,
+                    sentence: item.mcSentence,
+                    correctVerb: item.verb,
+                    meaning: item.meaning,
+                    options: options,
+                    userChoice: null
+                };
+            });
+
+            const container = document.getElementById("ex2-list");
+            container.innerHTML = ex2Items.map((q, idx) => {
+                const formattedSentence = q.sentence.replace("[GAP]", `<span id="ex2-gap-preview-${idx}" class="inline-block min-w-[95px] px-2.5 py-0.5 mx-1 text-center font-bold text-indigo-700 bg-indigo-50 border-b-2 border-indigo-400 rounded">______</span>`);
+                return `
+                    <div id="ex2-card-${idx}" class="p-4 rounded-xl border border-slate-200 bg-white transition">
+                        <p class="text-sm sm:text-base text-slate-900 mb-3">
+                            <span class="font-bold text-sky-700 mr-1.5">${idx + 1}.</span>
+                            ${formattedSentence}
+                        </p>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            ${q.options.map((opt, optIdx) => `
+                                <button type="button" id="ex2-opt-${idx}-${optIdx}" onclick="selectEx2(${idx}, ${optIdx}, '${opt.replace(/'/g, "\\'")}')" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 bg-slate-50/70 text-slate-800 hover:bg-sky-50 hover:border-sky-300 transition text-center cursor-pointer">
+                                    ${opt}
+                                </button>
+                            `).join("")}
+                        </div>
+                        <p id="ex2-note-${idx}" class="hidden text-xs font-medium mt-2.5"></p>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function selectEx2(qIdx, optIdx, chosenVerb) {
+            ex2Items[qIdx].userChoice = chosenVerb;
+            const preview = document.getElementById(`ex2-gap-preview-${qIdx}`);
+            preview.innerText = chosenVerb;
+
+            const card = document.getElementById(`ex2-card-${qIdx}`);
+            const note = document.getElementById(`ex2-note-${qIdx}`);
+            card.className = "p-4 rounded-xl border border-slate-200 bg-white transition";
+            note.classList.add("hidden");
+
+            ex2Items[qIdx].options.forEach((_, i) => {
+                const btn = document.getElementById(`ex2-opt-${qIdx}-${i}`);
+                if (i === optIdx) {
+                    btn.className = "px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-sky-600 bg-sky-600 text-white shadow-sm transition text-center cursor-pointer";
+                } else {
+                    btn.className = "px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 bg-slate-50/70 text-slate-800 hover:bg-sky-50 hover:border-sky-300 transition text-center cursor-pointer";
+                }
+            });
+        }
+
+        function checkEx2() {
+            let correctCount = 0;
+            ex2Items.forEach((q, idx) => {
+                const card = document.getElementById(`ex2-card-${idx}`);
+                const note = document.getElementById(`ex2-note-${idx}`);
+                note.classList.remove("hidden", "text-emerald-700", "text-rose-700");
+
+                if (q.userChoice === q.correctVerb) {
+                    correctCount++;
+                    card.className = "p-4 rounded-xl border-2 border-emerald-400 bg-emerald-50/40 transition";
+                    note.classList.add("text-emerald-700");
+                    note.innerText = `✓ Correct! "${q.correctVerb}" (${q.meaning}).`;
+                } else {
+                    card.className = "p-4 rounded-xl border-2 border-rose-400 bg-rose-50/40 transition";
+                    note.classList.add("text-rose-700");
+                    note.innerText = q.userChoice === null
+                        ? `✗ Not answered. Correct phrasal verb: "${q.correctVerb}" (${q.meaning}).`
+                        : `✗ Incorrect. Correct phrasal verb: "${q.correctVerb}" (${q.meaning}).`;
+                }
+            });
+
+            scores.ex2 = correctCount;
+            showFeedback("ex2-feedback", correctCount, 7);
+            updateScoreUI();
+        }
+
+        function showAnswersEx2() {
+            ex2Items.forEach((q, idx) => {
+                const correctOptIdx = q.options.indexOf(q.correctVerb);
+                selectEx2(idx, correctOptIdx, q.correctVerb);
+            });
+            checkEx2();
+        }
+
+        /* =========================================================
+           EXERCISE 3: DRAG & DROP + TAP-TO-PLACE STORY (6 ITEMS)
+           ========================================================= */
+        function buildEx3(items, distractors) {
+            ex3Items = items.map((item, idx) => ({
+                index: idx,
+                verb: item.verb,
+                meaning: item.meaning,
+                form: ex3Text.gaps[idx][1]
+            }));
+
+            // Combine 6 correct verbs + 2 distractors and shuffle for the word bank
+            ex3BankWords = shuffleArray([
+                ...items.map(i => i.verb),
+                ...distractors.map(d => d.verb)
+            ]);
+
+            renderEx3Bank();
+            renderEx3Story();
+        }
+
+        function renderEx3Bank() {
+            const bankEl = document.getElementById("ex3-bank");
+            bankEl.innerHTML = ex3BankWords.map((word, idx) => `
+                <div
+                    id="ex3-chip-${idx}"
+                    draggable="true"
+                    data-word="${word}"
+                    ondragstart="handleDragStart(event, '${word.replace(/'/g, "\\'")}', ${idx})"
+                    onclick="handleChipClick(this, '${word.replace(/'/g, "\\'")}')"
+                    class="word-chip px-3.5 py-2 rounded-xl bg-white border-2 border-indigo-200 text-indigo-900 font-semibold text-xs sm:text-sm shadow-sm cursor-grab active:cursor-grabbing"
+                >
+                    ${word}
+                </div>
+            `).join("");
+        }
+
+        function renderEx3Story() {
+            const storyEl = document.getElementById("ex3-story");
+            const slotFor = idx => `<span
+                id="ex3-slot-${idx}"
+                data-slot-index="${idx}"
+                ondragover="handleDragOver(event)"
+                ondragleave="handleDragLeave(event)"
+                ondrop="handleDrop(event, ${idx})"
+                onclick="handleSlotClick(${idx})"
+                class="drop-slot"
+                title="Drop a phrasal verb here or click to place/clear"
+            ><span class="text-xs font-normal text-slate-400">(${idx + 1}) drop here</span></span>`;
+
+            const paragraphs = ex3Text.body.split("\n\n").map(p =>
+                `<p class="mt-3">${p.replace(/\[(\d)\]/g, (m, n) => slotFor(parseInt(n, 10) - 1))}</p>`
+            ).join("");
+            const greeting = ex3Text.greeting ? `<p>${ex3Text.greeting}</p>` : "";
+            let sign = "";
+            if (ex3Text.sign) {
+                const closing = (ex3Text.type === "Email" || ex3Text.type === "Message") ? "Best wishes,<br>" : "";
+                sign = `<p class="mt-3 font-semibold text-slate-700">${closing}${ex3Text.sign}</p>`;
+            }
+
+            storyEl.innerHTML = `
+                <div class="text-xs font-bold uppercase tracking-wider text-amber-800/80 mb-2 border-b border-amber-200/70 pb-2">
+                    ${ex3Text.type}: ${ex3Text.subject}
+                </div>
+                ${greeting}${paragraphs}${sign}
+            `;
+        }
+
+        // HTML5 Drag-and-Drop Handlers
+        function handleDragStart(event, word, chipIdx) {
+            const chip = document.getElementById(`ex3-chip-${chipIdx}`);
+            if (chip.classList.contains("used")) {
+                event.preventDefault();
+                return;
+            }
+            event.dataTransfer.setData("text/plain", word);
+            // Also sync selection state
+            document.querySelectorAll("#ex3-bank .word-chip").forEach(c => c.classList.remove("selected"));
+            selectedChipEl = chip;
+        }
+
+        function handleDragOver(event) {
+            event.preventDefault();
+            event.currentTarget.classList.add("drag-over");
+        }
+
+        function handleDragLeave(event) {
+            event.currentTarget.classList.remove("drag-over");
+        }
+
+        function handleDrop(event, slotIdx) {
+            event.preventDefault();
+            const slot = document.getElementById(`ex3-slot-${slotIdx}`);
+            slot.classList.remove("drag-over");
+
+            const word = event.dataTransfer.getData("text/plain");
+            if (!word) return;
+
+            placeWordInSlot(slotIdx, word);
+        }
+
+        // Click / Touch Handlers for Accessibility & Mobile
+        function handleChipClick(chipEl, word) {
+            if (chipEl.classList.contains("used")) return;
+
+            if (selectedChipEl === chipEl) {
+                chipEl.classList.remove("selected");
+                selectedChipEl = null;
+                return;
+            }
+
+            document.querySelectorAll("#ex3-bank .word-chip").forEach(c => c.classList.remove("selected"));
+            chipEl.classList.add("selected");
+            selectedChipEl = chipEl;
+        }
+
+        function handleSlotClick(slotIdx) {
+            const slot = document.getElementById(`ex3-slot-${slotIdx}`);
+            const currentWord = slot.getAttribute("data-filled-word");
+
+            // If user has a chip selected, place it into this slot (returning any existing word first)
+            if (selectedChipEl) {
+                const newWord = selectedChipEl.getAttribute("data-word");
+                placeWordInSlot(slotIdx, newWord);
+                return;
+            }
+
+            // Otherwise, if the slot is already filled, remove its word and return it to the bank
+            if (currentWord) {
+                releaseWordToBank(currentWord);
+                resetSlotVisual(slotIdx);
+            }
+        }
+
+        function placeWordInSlot(slotIdx, word) {
+            const slot = document.getElementById(`ex3-slot-${slotIdx}`);
+            const existingWord = slot.getAttribute("data-filled-word");
+
+            // Return previous word in this slot back to bank
+            if (existingWord) {
+                releaseWordToBank(existingWord);
+            }
+
+            // Mark matching bank chip as used
+            const matchingChip = Array.from(document.querySelectorAll("#ex3-bank .word-chip"))
+                .find(c => c.getAttribute("data-word") === word && !c.classList.contains("used"));
+
+            if (matchingChip) {
+                matchingChip.classList.remove("selected");
+                matchingChip.classList.add("used");
+            }
+
+            selectedChipEl = null;
+
+            // Populate slot
+            slot.setAttribute("data-filled-word", word);
+            slot.innerText = word;
+            slot.className = "drop-slot filled";
+        }
+
+        function releaseWordToBank(word) {
+            const usedChip = Array.from(document.querySelectorAll("#ex3-bank .word-chip"))
+                .find(c => c.getAttribute("data-word") === word && c.classList.contains("used"));
+            if (usedChip) {
+                usedChip.classList.remove("used", "selected");
+            }
+        }
+
+        function resetSlotVisual(slotIdx) {
+            const slot = document.getElementById(`ex3-slot-${slotIdx}`);
+            slot.removeAttribute("data-filled-word");
+            slot.className = "drop-slot";
+            slot.innerHTML = `<span class="text-xs font-normal text-slate-400">(${slotIdx + 1}) drop here</span>`;
+        }
+
+        function clearEx3() {
+            ex3Items.forEach((_, idx) => resetSlotVisual(idx));
+            document.querySelectorAll("#ex3-bank .word-chip").forEach(c => {
+                c.classList.remove("used", "selected");
+            });
+            selectedChipEl = null;
+            hideFeedback("ex3-feedback");
+        }
+
+        function checkEx3() {
+            let correctCount = 0;
+            ex3Items.forEach((item, idx) => {
+                const slot = document.getElementById(`ex3-slot-${idx}`);
+                const userWord = slot.getAttribute("data-filled-word") || "";
+
+                slot.classList.remove("is-correct", "is-incorrect");
+                if (userWord === item.verb) {
+                    correctCount++;
+                    slot.classList.add("is-correct");
+                    slot.innerText = item.form;
+                } else {
+                    slot.classList.add("is-incorrect");
+                }
+            });
+
+            scores.ex3 = correctCount;
+            showFeedback("ex3-feedback", correctCount, 6);
+            updateScoreUI();
+        }
+
+        function showAnswersEx3() {
+            clearEx3();
+            ex3Items.forEach((item, idx) => {
+                placeWordInSlot(idx, item.verb);
+            });
+            checkEx3();
+        }
+    </script>
+</body>
+</html>
